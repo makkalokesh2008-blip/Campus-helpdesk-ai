@@ -88,7 +88,14 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-mongodb://mongodb:27017/campus_helpdesk}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
+      STORAGE_BACKEND: mongo
+      ALLOW_SQLITE_FALLBACK: "false"
     depends_on:
+      mongodb:
+        condition: service_healthy
       module_jwt:
         condition: service_healthy
     healthcheck:
@@ -109,12 +116,18 @@ services:
       - path: .env
         required: false
     environment:
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-mongodb://mongodb:27017/campus_helpdesk}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
+      STORAGE_BACKEND: mongo
+      ALLOW_SQLITE_FALLBACK: "false"
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
       CHROMA_MODE: http
     volumes:
       - m3_vector_db:/app/module_3/vector_db
     depends_on:
+      mongodb:
+        condition: service_healthy
       module_jwt:
         condition: service_healthy
       chromadb:
@@ -136,9 +149,16 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-mongodb://mongodb:27017/campus_helpdesk}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
+      STORAGE_BACKEND: mongo
+      ALLOW_SQLITE_FALLBACK: "false"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
+      mongodb:
+        condition: service_healthy
       module_jwt:
         condition: service_healthy
     healthcheck:

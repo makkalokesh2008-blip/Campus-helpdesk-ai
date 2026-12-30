@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 COPY module_1/backend/requirements.txt /app/module_1/backend/requirements.txt
-RUN pip install --no-cache-dir -r /app/module_1/backend/requirements.txt
+RUN pip install --no-cache-dir --default-timeout=120 --retries=20 -r /app/module_1/backend/requirements.txt
 
 COPY shared /app/shared
 COPY module_jwt /app/module_jwt

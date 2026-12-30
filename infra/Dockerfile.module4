@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     USE_HUB_KERNELS=0
 
 COPY module_4/requirements.txt /app/module_4/requirements.txt
-RUN pip install --no-cache-dir -r /app/module_4/requirements.txt
+RUN grep -Ev '^(torch|transformers|peft)' /app/module_4/requirements.txt > /tmp/m4-runtime-req.txt \
+    && pip install --no-cache-dir --default-timeout=120 --retries=20 -r /tmp/m4-runtime-req.txt
 
 COPY shared /app/shared
 COPY module_jwt /app/module_jwt
@@ -15,6 +16,7 @@ COPY module_1/__init__.py /app/module_1/__init__.py
 COPY module_1/backend /app/module_1/backend
 COPY module_2/__init__.py /app/module_2/__init__.py
 COPY module_2/data /app/module_2/data
+COPY module_3/knowledge_base/campus_circulars.json /app/module_3/knowledge_base/campus_circulars.json
 COPY module_4 /app/module_4
 
 EXPOSE 8004
