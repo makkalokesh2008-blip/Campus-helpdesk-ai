@@ -1,0 +1,218 @@
+[
+  {
+    "id": "TRN-01",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Dinner dal and paneer served in Central Mess smelled sour and spoiled.",
+    "category": "mess_food",
+    "department": "Mess & Dining Committee",
+    "urgency": "high",
+    "response": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-02",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Found an insect inside the breakfast poha tray at Dining Hall 1.",
+    "category": "mess_food",
+    "department": "Mess & Dining Committee",
+    "urgency": "high",
+    "response": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-03",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Can sick students order a sick-tray meal delivery before 5:30 PM?",
+    "category": "mess_food",
+    "department": "Mess & Dining Committee",
+    "urgency": "low",
+    "response": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"low\"}"
+  },
+  {
+    "id": "TRN-04",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Live sparks and burning smell coming from Hostel-B 2nd floor distribution box.",
+    "category": "electrical",
+    "department": "Electrical Maintenance",
+    "urgency": "critical",
+    "response": "{\"category\": \"electrical\", \"department\": \"Electrical Maintenance\", \"urgency\": \"critical\"}"
+  },
+  {
+    "id": "TRN-05",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Corridor tube light outside Room 214 flickers continuously every night.",
+    "category": "electrical",
+    "department": "Electrical Maintenance",
+    "urgency": "medium",
+    "response": "{\"category\": \"electrical\", \"department\": \"Electrical Maintenance\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-06",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Ceiling fan in Hostel-A Room 109 stopped spinning and breaker keeps tripping.",
+    "category": "electrical",
+    "department": "Electrical Maintenance",
+    "urgency": "high",
+    "response": "{\"category\": \"electrical\", \"department\": \"Electrical Maintenance\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-07",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Main washroom riser pipe burst flooding the third floor hallway in Hostel-B.",
+    "category": "plumbing",
+    "department": "Plumbing & Water Works",
+    "urgency": "critical",
+    "response": "{\"category\": \"plumbing\", \"department\": \"Plumbing & Water Works\", \"urgency\": \"critical\"}"
+  },
+  {
+    "id": "TRN-08",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "RO drinking water purifier in Hostel-A pantry is not dispensing water.",
+    "category": "plumbing",
+    "department": "Plumbing & Water Works",
+    "urgency": "high",
+    "response": "{\"category\": \"plumbing\", \"department\": \"Plumbing & Water Works\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-09",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Washbasin tap leaking steadily inside Room 302 attached bath.",
+    "category": "plumbing",
+    "department": "Plumbing & Water Works",
+    "urgency": "high",
+    "response": "{\"category\": \"plumbing\", \"department\": \"Plumbing & Water Works\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-10",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Overflowing dustbins near Hostel-C staircase causing bad odor.",
+    "category": "sanitation",
+    "department": "Hostel Housekeeping & Sanitation",
+    "urgency": "medium",
+    "response": "{\"category\": \"sanitation\", \"department\": \"Hostel Housekeeping & Sanitation\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-11",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Stagnant rainwater and mosquitoes breeding behind Hostel-A laundry room.",
+    "category": "sanitation",
+    "department": "Hostel Housekeeping & Sanitation",
+    "urgency": "high",
+    "response": "{\"category\": \"sanitation\", \"department\": \"Hostel Housekeeping & Sanitation\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-12",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Common study lounge floor needs sweeping and mopping after renovation.",
+    "category": "sanitation",
+    "department": "Hostel Housekeeping & Sanitation",
+    "urgency": "low",
+    "response": "{\"category\": \"sanitation\", \"department\": \"Hostel Housekeeping & Sanitation\", \"urgency\": \"low\"}"
+  },
+  {
+    "id": "TRN-13",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Unknown outsider without campus ID spotted near rear fire exit gate.",
+    "category": "security",
+    "department": "Campus Security & Warden Desk",
+    "urgency": "critical",
+    "response": "{\"category\": \"security\", \"department\": \"Campus Security & Warden Desk\", \"urgency\": \"critical\"}"
+  },
+  {
+    "id": "TRN-14",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Biometric entry turnstile at Hostel-B gate failed to scan my ID card.",
+    "category": "security",
+    "department": "Campus Security & Warden Desk",
+    "urgency": "high",
+    "response": "{\"category\": \"security\", \"department\": \"Campus Security & Warden Desk\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-15",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Need late-entry gate pass after 10:30 PM for robotics lab experiment.",
+    "category": "security",
+    "department": "Campus Security & Warden Desk",
+    "urgency": "low",
+    "response": "{\"category\": \"security\", \"department\": \"Campus Security & Warden Desk\", \"urgency\": \"low\"}"
+  },
+  {
+    "id": "TRN-16",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Campus-Secure 802.1X Wi-Fi drops every ten minutes in Hostel-A Wing 2.",
+    "category": "network",
+    "department": "Network & IT Services",
+    "urgency": "medium",
+    "response": "{\"category\": \"network\", \"department\": \"Network & IT Services\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-17",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Ethernet LAN wall jack in Room 411 shows disconnected link status.",
+    "category": "network",
+    "department": "Network & IT Services",
+    "urgency": "medium",
+    "response": "{\"category\": \"network\", \"department\": \"Network & IT Services\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-18",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "High packet loss during evening exam portal session on hostel Wi-Fi.",
+    "category": "network",
+    "department": "Network & IT Services",
+    "urgency": "high",
+    "response": "{\"category\": \"network\", \"department\": \"Network & IT Services\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-19",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Wooden room door mortise lock is jammed and cannot latch properly.",
+    "category": "carpentry",
+    "department": "Carpentry & Civil Works",
+    "urgency": "high",
+    "response": "{\"category\": \"carpentry\", \"department\": \"Carpentry & Civil Works\", \"urgency\": \"high\"}"
+  },
+  {
+    "id": "TRN-20",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Wardrobe cupboard hinge detached and study chair wooden leg is loose.",
+    "category": "carpentry",
+    "department": "Carpentry & Civil Works",
+    "urgency": "medium",
+    "response": "{\"category\": \"carpentry\", \"department\": \"Carpentry & Civil Works\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-21",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "Window sliding latch broken in Hostel-C Room 115.",
+    "category": "carpentry",
+    "department": "Carpentry & Civil Works",
+    "urgency": "medium",
+    "response": "{\"category\": \"carpentry\", \"department\": \"Carpentry & Civil Works\", \"urgency\": \"medium\"}"
+  },
+  {
+    "id": "TRN-22",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "What is the weekend shuttle bus departure schedule to the railway station?",
+    "category": "general_inquiry",
+    "department": "Campus Helpdesk Triage Desk",
+    "urgency": "low",
+    "response": "{\"category\": \"general_inquiry\", \"department\": \"Campus Helpdesk Triage Desk\", \"urgency\": \"low\"}"
+  },
+  {
+    "id": "TRN-23",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "How late does the Night Safety Van run from the Central Library?",
+    "category": "general_inquiry",
+    "department": "Campus Helpdesk Triage Desk",
+    "urgency": "low",
+    "response": "{\"category\": \"general_inquiry\", \"department\": \"Campus Helpdesk Triage Desk\", \"urgency\": \"low\"}"
+  },
+  {
+    "id": "TRN-24",
+    "instruction": "Route this campus complaint into category, department, and urgency.",
+    "input": "What are the Central Library opening hours during end-semester exams?",
+    "category": "general_inquiry",
+    "department": "Campus Helpdesk Triage Desk",
+    "urgency": "low",
+    "response": "{\"category\": \"general_inquiry\", \"department\": \"Campus Helpdesk Triage Desk\", \"urgency\": \"low\"}"
+  }
+]

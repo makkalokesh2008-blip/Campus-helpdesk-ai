@@ -1,0 +1,16 @@
+{
+  "mode": "fast_path_adapter",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "train_samples": 1968,
+  "categories": [
+    "carpentry",
+    "electrical",
+    "general_inquiry",
+    "mess_food",
+    "network",
+    "plumbing",
+    "sanitation",
+    "security",
+    "water_supply"
+  ]
+}

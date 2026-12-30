@@ -1,0 +1,14 @@
+{
+  "fine_tuning": {
+    "method": "qlora_4bit_nf4",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "eval_split": "module_2/dataset_spec.json#test"
+  },
+  "benchmarks": {
+    "asr": ["wer", "cer", "real_time_factor"],
+    "classification": ["macro_f1", "critical_urgency_recall", "ece_calibration"],
+    "serving": ["p50_latency_ms", "p95_latency_ms", "peak_vram_mb"]
+  }
+}

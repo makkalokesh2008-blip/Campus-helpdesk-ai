@@ -1,0 +1,261 @@
+{
+  "model_selected": "Qwen/Qwen2.5-1.5B-Instruct",
+  "licence": "Apache-2.0",
+  "eval_mode": "ollama",
+  "heldout_count": 24,
+  "base_model": {
+    "name": "Ollama qwen2.5:1.5b (Zero-Shot)",
+    "routing_accuracy": 0.5,
+    "macro_f1": 0.4556,
+    "avg_latency_ms": 3032.118
+  },
+  "finetuned_model": {
+    "name": "Ollama qwen2.5:1.5b (Domain-Adapted)",
+    "routing_accuracy": 0.7917,
+    "macro_f1": 0.7889,
+    "avg_latency_ms": 2969.958
+  },
+  "accuracy_gain": 0.2917,
+  "comparisons": [
+    {
+      "id": "EVAL-01",
+      "input": "Breakfast idli and sambar in Central Mess tasted sour today",
+      "expected_category": "mess_food",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "mess_food",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-02",
+      "input": "Mess dinner plates were greasy and cockroaches near tray counter",
+      "expected_category": "mess_food",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "mess_food",
+      "finetuned_urgency": "high",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-03",
+      "input": "Requesting mess rebate form for 5-day medical leave",
+      "expected_category": "mess_food",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "mess_food",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-04",
+      "input": "Water purifier not working in Hostel-A floor 1 pantry",
+      "expected_category": "water_supply",
+      "base_category": "water_supply",
+      "base_correct": true,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-05",
+      "input": "RO drinking water machine in Hostel-B Wing 2 tastes metallic",
+      "expected_category": "water_supply",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-06",
+      "input": "Paani nahi aa raha in Hostel-C 3rd floor overhead tank empty",
+      "expected_category": "water_supply",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-07",
+      "input": "Short circuit spark inside Room 208 power socket outlet in Hostel-B",
+      "expected_category": "electrical",
+      "base_category": "plumbing",
+      "base_correct": false,
+      "finetuned_category": "electrical",
+      "finetuned_urgency": "critical",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-08",
+      "input": "Current gone in Hostel-C 3rd floor wing since 11 PM",
+      "expected_category": "electrical",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "critical",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-09",
+      "input": "Ceiling fan wobbling and burning smell in Hostel-A Room 104",
+      "expected_category": "electrical",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "plumbing",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-10",
+      "input": "Bathroom flush cistern overflowing onto corridor in Hostel-B",
+      "expected_category": "plumbing",
+      "base_category": "plumbing",
+      "base_correct": true,
+      "finetuned_category": "plumbing",
+      "finetuned_urgency": "high",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-11",
+      "input": "Main washroom riser pipe burst near Hostel-A lift lobby",
+      "expected_category": "plumbing",
+      "base_category": "plumbing",
+      "base_correct": true,
+      "finetuned_category": "plumbing",
+      "finetuned_urgency": "high",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-12",
+      "input": "Shower drain choked with stagnant water in Hostel-C ground floor",
+      "expected_category": "plumbing",
+      "base_category": "plumbing",
+      "base_correct": true,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "low",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-13",
+      "input": "Garbage bin outside Hostel-C Wing 3 has not been emptied for two days",
+      "expected_category": "sanitation",
+      "base_category": "sanitation",
+      "base_correct": true,
+      "finetuned_category": "sanitation",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-14",
+      "input": "Stagnant rainwater and mosquitoes breeding behind Hostel-A laundry shed",
+      "expected_category": "sanitation",
+      "base_category": "sanitation",
+      "base_correct": true,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-15",
+      "input": "Smoke detector beeping near Hostel-B basement generator room",
+      "expected_category": "security",
+      "base_category": "sanitation",
+      "base_correct": false,
+      "finetuned_category": "security",
+      "finetuned_urgency": "critical",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-16",
+      "input": "Outsider without ID spotted near Main Gate rear parking lot",
+      "expected_category": "security",
+      "base_category": "security",
+      "base_correct": true,
+      "finetuned_category": "security",
+      "finetuned_urgency": "critical",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-17",
+      "input": "Wi-Fi SSID Campus-Secure fails authentication in Hostel-A Room 319",
+      "expected_category": "network",
+      "base_category": "network",
+      "base_correct": true,
+      "finetuned_category": "network",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-18",
+      "input": "Ethernet LAN jack in Academic Block seminar hall has no link",
+      "expected_category": "network",
+      "base_category": "network",
+      "base_correct": true,
+      "finetuned_category": "network",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-19",
+      "input": "Wooden entrance door mortise lock cylinder stuck in Hostel-C Room 209",
+      "expected_category": "carpentry",
+      "base_category": "plumbing",
+      "base_correct": false,
+      "finetuned_category": "carpentry",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-20",
+      "input": "Cupboard wooden hinge snapped inside Hostel-B Room 221",
+      "expected_category": "carpentry",
+      "base_category": "plumbing",
+      "base_correct": false,
+      "finetuned_category": "carpentry",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-21",
+      "input": "Study table drawer wooden leg wobbling in Hostel-A Room 112",
+      "expected_category": "carpentry",
+      "base_category": "plumbing",
+      "base_correct": false,
+      "finetuned_category": "carpentry",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-22",
+      "input": "What are Central Library reading hall hours during final exams?",
+      "expected_category": "general_inquiry",
+      "base_category": "general_inquiry",
+      "base_correct": true,
+      "finetuned_category": "general_inquiry",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-23",
+      "input": "When does the morning electric shuttle reach Academic Block 1?",
+      "expected_category": "general_inquiry",
+      "base_category": "general_inquiry",
+      "base_correct": true,
+      "finetuned_category": "network",
+      "finetuned_urgency": "low",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-24",
+      "input": "What is the 24x7 Campus Health Centre ambulance extension number?",
+      "expected_category": "general_inquiry",
+      "base_category": "general_inquiry",
+      "base_correct": true,
+      "finetuned_category": "general_inquiry",
+      "finetuned_urgency": "low",
+      "finetuned_correct": true
+    }
+  ]
+}
