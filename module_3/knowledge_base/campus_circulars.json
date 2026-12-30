@@ -1,0 +1,74 @@
+[
+  {
+    "id": "HM-2026-01",
+    "title": "Hostel Biometric Curfew, Late-Entry & Leave Pass Rules",
+    "source": "Circular HM-2026-01 (ref HC-2026-04) — Office of Chief Warden",
+    "category": "security",
+    "target_scope": "All",
+    "keywords": ["curfew", "gate", "late", "entry", "biometric", "in-time", "night", "pass", "outing", "leave", "roll-call", "weekend"],
+    "content": "Weekday hostel biometric in-time is 10:30 PM for all undergraduate blocks (Hostel-A, Hostel-B, Hostel-C) and 11:30 PM on Fridays, Saturdays, and declared institute holidays, with a 15-minute grace period for academic lab or library sign-offs. Students returning after 10:30 PM must submit an online Late-Entry Gate Pass in the Campus Portal prior to 9:00 PM or carry a signed faculty/lab slip. Night roll-call is logged electronically after 11:00 PM; emergency medical exits require Warden or Health Centre duty-doctor approval."
+  },
+  {
+    "id": "CM-2026-02",
+    "title": "Central Mess Timings, Food Hygiene, Rebate & Sick-Tray Policy",
+    "source": "Circular CM-2026-02 — Mess & Dining Committee",
+    "category": "mess_food",
+    "target_scope": "Central-Mess",
+    "keywords": ["mess", "food", "breakfast", "lunch", "dinner", "snacks", "meal", "timings", "sick", "tray", "rebate", "hygiene", "canteen", "quality", "stale", "spoiled"],
+    "content": "Central Mess operating hours: Breakfast 7:30 AM–9:30 AM (8:00 AM–10:00 AM on Sundays), Lunch 12:15 PM–2:15 PM, Evening Tea & Snacks 5:00 PM–6:15 PM, and Dinner 7:30 PM–9:45 PM. Food quality, stale dishes, or hygiene complaints are routed directly to the Central Mess Warden with a mandatory 2-hour sample inspection SLA. Unwell residents may request a Sick-Tray room delivery via the Hostel Desk before 10:30 AM (lunch) or 5:30 PM (dinner). Mess fee rebates apply for continuous approved leave of 4 or more days when applied at least 24 hours ahead; the Mess Committee meets every Friday at 4:30 PM."
+  },
+  {
+    "id": "MT-2026-03",
+    "title": "Hostel Maintenance, RO Water, Electrical & Plumbing SLAs",
+    "source": "Circular MT-2026-03 — Estate & Hostel Maintenance Division",
+    "category": "maintenance_sla",
+    "target_scope": "All",
+    "keywords": ["plumbing", "leak", "pipe", "tap", "water", "purifier", "ro", "electrical", "light", "fan", "switch", "spark", "ac", "power", "outage", "carpentry", "door", "lock", "sla"],
+    "content": "Maintenance Service-Level Agreements (SLAs): Critical hazards (live electrical sparks, short circuits, ceiling leaks, main pipeline bursts, zero block water, or lift entrapment) carry a strict 2-hour target SLA. High-urgency issues (RO water purifier faults, room power failure, clogged washroom drains, broken door locks) carry a 6-hour target SLA. Medium requests (flickering tubes, AC cooling, carpentry) resolve within 24 hours, and Low minor fixes within 48 hours. Unresolved overdue tickets escalate automatically from Hostel Warden -> Maintenance Head -> Campus Admin."
+  },
+  {
+    "id": "IT-2026-04",
+    "title": "Campus & Hostel Wi-Fi, LAN, Bandwidth & Cyber Acceptable Use",
+    "source": "Circular IT-2026-04 — Computer & Network Services Centre (CNSC)",
+    "category": "network",
+    "target_scope": "All",
+    "keywords": ["wifi", "wi-fi", "internet", "lan", "ethernet", "network", "router", "slow", "disconnect", "portal", "password", "bandwidth", "exam"],
+    "content": "All hostel wings and academic blocks run 802.1X Wi-Fi ('Campus-Secure') plus one Gigabit Ethernet port per study desk. Portal passwords can be reset via CNSC self-service. Personal wireless routers, unauthorized DHCP servers, and LAN splitter tampering are prohibited. Wi-Fi dead zones or packet loss during online exams receive priority 6-hour SLA escalation; include your Block, Room Number, and device MAC address when raising a network ticket."
+  },
+  {
+    "id": "SEC-2026-05",
+    "title": "Safety, Anti-Ragging, Visitor Policy & Night Safety Van",
+    "source": "Circular SEC-2026-05 — Campus Security & Anti-Ragging Squad",
+    "category": "security",
+    "target_scope": "All",
+    "keywords": ["visitor", "guest", "parents", "ragging", "safety", "cctv", "emergency", "medical", "ambulance", "van", "quiet", "kettle", "appliance"],
+    "content": "KL University enforces zero-tolerance anti-ragging compliance with 24x7 Chief Warden Control Room support (ext. 2222) and Gate-2 Health Centre / ambulance standby (ext. 1111). Day visitors and parents must sign in at the Security Lounge (9:00 AM–7:00 PM) with valid photo ID. Quiet hours run 11:00 PM–6:00 AM; immersion heating rods and induction stoves are prohibited (<=800W auto-cutoff kettles allowed in pantry alcoves). An on-demand Night Safety Van loops Library <-> Hostels from 10:30 PM to 1:30 AM (ext. 4400)."
+  },
+  {
+    "id": "LIB-2026-06",
+    "title": "Central Library, Reading Hall & Exam-Season Extended Hours",
+    "source": "Circular LIB-2026-06 — Central Library & Learning Commons",
+    "category": "general_inquiry",
+    "target_scope": "Campus-Common",
+    "keywords": ["library", "reading", "hall", "exam", "hours", "book", "quiet", "id", "card", "late", "return"],
+    "content": "Central Library operates 8:00 AM–11:00 PM Monday–Saturday and 9:00 AM–8:00 PM on Sundays during regular semesters. During mid-semester and end-semester examination weeks, the 2nd and 3rd floor Reading Halls remain open 24x7 with valid university ID card entry. Strict silence zones apply on Floor 3; overdue textbook returns incur standard INR 2/day administrative fine."
+  },
+  {
+    "id": "TRP-2026-07",
+    "title": "University Bus Routes, Shuttle Passes & Lost-and-Found",
+    "source": "Circular TRP-2026-07 — Campus Transport & Mobility Cell",
+    "category": "general_inquiry",
+    "target_scope": "Campus-Common",
+    "keywords": ["bus", "shuttle", "transport", "route", "station", "gate", "schedule", "pass", "lost", "found"],
+    "content": "Electric campus shuttles loop every 15 minutes (7:15 AM–10:15 PM) connecting Hostel-A/B/C, Academic Block-1, Central Library, and Main Gate. Weekend shuttles to the Railway Station and City Center depart Main Gate at 8:00 AM, 11:00 AM, 3:00 PM, and 6:00 PM (digital student ID required). Items found inside buses or classrooms can be claimed at Main Gate Lost-and-Found within 14 working days."
+  },
+  {
+    "id": "HK-2026-08",
+    "title": "Sanitation, Washroom Cleaning Schedule, Pest Control & Waste Segregation",
+    "source": "Circular HK-2026-08 — Hostel Housekeeping & Sanitation Cell",
+    "category": "sanitation",
+    "target_scope": "All",
+    "keywords": ["sanitation", "cleaning", "washroom", "mop", "garbage", "waste", "dustbin", "pest", "mosquito", "fogging", "laundry", "linen"],
+    "content": "Common corridors and washrooms are cleaned twice daily (7:00 AM–10:30 AM and 4:00 PM–6:30 PM) with signed wing inspection logs outside each floor pantry. Anti-mosquito fogging and courtyard pest control run every Wednesday evening. Residents must segregate wet/organic waste (green bins) and dry recyclable waste (blue bins). Ground-floor laundry collection operates Mondays, Wednesdays, and Fridays from 7:30 AM–9:30 AM."
+  }
+]

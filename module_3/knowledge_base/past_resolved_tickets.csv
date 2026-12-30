@@ -1,0 +1,43 @@
+ticket_id,category,hostel_block,department,urgency,resolution_summary,circular_ref
+TKT-2025-881,plumbing,Hostel-B,Plumbing & Water Works,critical,"Isolated main washroom riser valve within 22 minutes and replaced burst PVC elbow joint.",MT-2026-03
+TKT-2025-894,mess_food,Central-Mess,Mess & Dining Committee,high,"Quarantined dinner sambar batch within 90 minutes, audited kitchen storage, and issued vendor warning.",CM-2026-02
+TKT-2025-902,electrical,Hostel-A,Electrical Maintenance,critical,"Replaced charred 32A corridor MCB isolator and inspected phase load balance in Wing 2.",MT-2026-03
+TKT-2025-915,network,Hostel-B,Network & IT Services,medium,"Reset ceiling Cisco 802.1X access point and cleared rogue personal router interference on channel 6.",IT-2026-04
+TKT-2025-928,sanitation,Hostel-C,Hostel Housekeeping & Sanitation,high,"Cleared clogged courtyard stormwater grate and completed anti-larval fogging behind laundry shed.",HK-2026-08
+TKT-2025-940,carpentry,Hostel-A,Carpentry & Civil Works,medium,"Planed swollen Room 112 bathroom wooden door edge and aligned brass mortise strike plate.",MT-2026-03
+TKT-2025-945,water_supply,Hostel-A,Water Works & RO Maintenance,high,"Replaced Wing 1 RO sediment cartridge and reset booster pressure switch within 4 hours.",MT-2026-03
+TKT-2025-948,water_supply,Hostel-B,Water Works & RO Maintenance,high,"Sanitized 2nd floor drinking water cooler tank and replaced chilled thermostat relay.",MT-2026-03
+TKT-2025-951,mess_food,Central-Mess,Mess & Dining Committee,high,"Audited evening snacks oil quality and replaced serving counter food-grade steel ladles.",CM-2026-02
+TKT-2025-954,mess_food,Central-Mess,Mess & Dining Committee,medium,"Approved sick-tray khichdi room delivery for Hostel-C Wing 2 student after 10:15 AM request.",CM-2026-02
+TKT-2025-958,electrical,Hostel-C,Electrical Maintenance,critical,"Isolated sparking ceiling fan regulator in Room 204 within 25 minutes and installed new step capacitor.",MT-2026-03
+TKT-2025-961,electrical,Campus-Common,Electrical Maintenance,medium,"Cleaned Central Library 3rd floor split AC condenser coils and recharged R32 refrigerant.",LIB-2026-06
+TKT-2025-964,plumbing,Hostel-C,Plumbing & Water Works,high,"Unblocked choked Floor 2 shower drain trap using hydro-jet auger.",MT-2026-03
+TKT-2025-968,plumbing,Hostel-A,Plumbing & Water Works,medium,"Replaced leaking Room 104 solar geyser pressure relief valve on terrace header.",MT-2026-03
+TKT-2025-971,network,Campus-Common,Network & IT Services,high,"Reconfigured Academic Block 2 lecture hall PoE switch uplink and restored exam portal connectivity.",IT-2026-04
+TKT-2025-975,network,Hostel-A,Network & IT Services,medium,"Crimped new RJ45 Cat6 wall keystone jack in Room 218 after student reported zero LAN link.",IT-2026-04
+TKT-2025-979,security,Hostel-B,Campus Security & Warden Desk,high,"Resynced Hostel-B main entrance biometric turnstile controller with campus attendance DB.",HM-2026-01
+TKT-2025-982,security,Campus-Common,Campus Security & Warden Desk,critical,"Responded within 4 minutes to Main Gate rear perimeter fence intrusion alert and secured padlock.",SEC-2026-05
+TKT-2025-986,sanitation,Hostel-A,Hostel Housekeeping & Sanitation,medium,"Replaced broken pedal dustbin in Wing 2 pantry and disinfected bin bay.",HK-2026-08
+TKT-2025-989,sanitation,Hostel-B,Hostel Housekeeping & Sanitation,high,"Completed urgent Wednesday courtyard mosquito fogging and cleared laundry drain sludge.",HK-2026-08
+TKT-2025-993,carpentry,Hostel-B,Carpentry & Civil Works,high,"Replaced snapped wooden cupboard almirah door lock in Room 209 before 8:00 PM.",MT-2026-03
+TKT-2025-996,carpentry,Hostel-C,Carpentry & Civil Works,low,"Tightened loose study chair backrest screws and installed rubber door stopper in Room 114.",MT-2026-03
+TKT-2025-999,water_supply,Hostel-C,Water Works & RO Maintenance,critical,"Restarted overhead borehole transfer pump after float sensor trip restored full block water supply.",MT-2026-03
+TKT-2026-004,mess_food,Central-Mess,Mess & Dining Committee,high,"Discarded undercooked chapati batch at Dining Hall counter B and issued fresh batch within 20 minutes.",CM-2026-02
+TKT-2026-009,electrical,Hostel-B,Electrical Maintenance,high,"Restored single-phase power outage in Wing 3 rooms by replacing tripped 63A sub-main fuse.",MT-2026-03
+TKT-2026-012,plumbing,Hostel-B,Plumbing & Water Works,medium,"Fixed running toilet cistern float valve in Floor 1 East washroom.",MT-2026-03
+TKT-2026-016,network,Hostel-C,Network & IT Services,medium,"Replaced defective ceiling AP PoE injector outside Room 310 restoring 5 GHz Wi-Fi.",IT-2026-04
+TKT-2026-021,general_inquiry,Campus-Common,Campus Transport & Mobility Cell,low,"Returned lost student laptop sleeve found in morning electric shuttle at Main Gate Lost-and-Found.",TRP-2026-07
+TKT-2026-025,security,Campus-Common,Campus Security & Warden Desk,medium,"Cleaned obstructed CCTV camera dome lens overlooking Hostel-A bicycle stand.",SEC-2026-05
+TKT-2026-029,water_supply,Hostel-B,Water Works & RO Maintenance,medium,"Performed weekly TDS calibration on Wing 1 RO purifier bringing output from 140 ppm to 58 ppm.",MT-2026-03
+TKT-2026-033,mess_food,Central-Mess,Mess & Dining Committee,low,"Processed 6-day medical leave mess rebate adjustment on student portal ledger.",CM-2026-02
+TKT-2026-037,electrical,Hostel-A,Electrical Maintenance,low,"Replaced flickering corridor bulkhead LED fixture near Floor 1 staircase.",MT-2026-03
+TKT-2026-041,plumbing,Hostel-C,Plumbing & Water Works,high,"Stopped jet spray braided hose leak inside Room 302 bathroom and fitted brass nipple.",MT-2026-03
+TKT-2026-045,sanitation,Hostel-C,Hostel Housekeeping & Sanitation,medium,"Scheduled additional 5:00 PM mopping sweep in Ground Floor corridor after rainy-day mud.",HK-2026-08
+TKT-2026-049,carpentry,Hostel-A,Carpentry & Civil Works,medium,"Realigned sliding aluminum/wooden window latch and patched torn mosquito mesh in Room 207.",MT-2026-03
+TKT-2026-053,network,Campus-Common,Network & IT Services,low,"Approved static MAC reservation for CSE Final Year robotics workstation in Academic Block Lab 3.",IT-2026-04
+TKT-2026-057,security,Hostel-A,Campus Security & Warden Desk,high,"Repaired faulty night pathway floodlight near Hostel-A rear entry turnstile.",SEC-2026-05
+TKT-2026-061,water_supply,Hostel-A,Water Works & RO Maintenance,high,"Cleared air-lock in Ground Floor RO storage tank and replaced broken brass dispenser faucet.",MT-2026-03
+TKT-2026-065,mess_food,Central-Mess,Mess & Dining Committee,high,"Conducted surprise hygiene audit after stale curd complaint and changed cold-chain vendor tray seals.",CM-2026-02
+TKT-2026-069,electrical,Campus-Common,Electrical Maintenance,high,"Fixed projector podium breaker trip in Academic Block Seminar Hall 1 before 9:00 AM class.",MT-2026-03
+TKT-2026-073,plumbing,Hostel-B,Plumbing & Water Works,high,"Repaired cracked pantry sink P-trap elbow in Floor 2 stopping water seepage onto floor.",MT-2026-03
+TKT-2026-077,sanitation,Hostel-A,Hostel Housekeeping & Sanitation,low,"Replenished liquid handwash dispensers and wet/dry segregated bin liners across all floors.",HK-2026-08

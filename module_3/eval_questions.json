@@ -1,0 +1,177 @@
+[
+  {
+    "question_id": "Q01",
+    "question": "By what hour at night do undergraduate students need to scan their biometric entry on weekdays?",
+    "expected_sources": ["HM-2026-01", "hostel_manual.txt"],
+    "expected_keywords": ["10:30 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q02",
+    "question": "How late can students return to Hostel-B on a Saturday night or institute holiday?",
+    "expected_sources": ["HM-2026-01", "hostel_manual.txt"],
+    "expected_keywords": ["11:30 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q03",
+    "question": "What is the cut-off time to file an online late-entry gate pass for lab research?",
+    "expected_sources": ["HM-2026-01", "hostel_manual.txt"],
+    "expected_keywords": ["9:00 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q04",
+    "question": "Compare weekday vs Sunday morning breakfast hours at the Central Mess.",
+    "expected_sources": ["CM-2026-02"],
+    "expected_keywords": ["7:30 AM", "8:00 AM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q05",
+    "question": "When does evening dinner service end in the Central Mess?",
+    "expected_sources": ["CM-2026-02"],
+    "expected_keywords": ["9:45 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q06",
+    "question": "If a resident has fever, before what time should they request a dinner sick-tray?",
+    "expected_sources": ["CM-2026-02"],
+    "expected_keywords": ["5:30 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q07",
+    "question": "What is the minimum continuous approved leave period to claim a mess fee rebate?",
+    "expected_sources": ["CM-2026-02"],
+    "expected_keywords": ["4"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q08",
+    "question": "How quickly must stale food or dining hygiene complaints be sample-tested?",
+    "expected_sources": ["CM-2026-02"],
+    "expected_keywords": ["2-hour"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q09",
+    "question": "What target SLA applies to live electrical sparks, burst pipelines, or RO water purifier faults?",
+    "expected_sources": ["MT-2026-03"],
+    "expected_keywords": ["2-hour", "6-hour"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q10",
+    "question": "How long do medium and low priority maintenance or carpentry fixes take?",
+    "expected_sources": ["MT-2026-03"],
+    "expected_keywords": ["24", "48"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q11",
+    "question": "If I leave the Central Library at midnight, which transit option and extension can I use?",
+    "expected_sources": ["SEC-2026-05", "library_exam_transport.md"],
+    "expected_keywords": ["Night Safety Van", "4400"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q12",
+    "question": "At what times do weekend buses depart Main Gate toward the Railway Station?",
+    "expected_sources": ["TRP-2026-07", "library_exam_transport.md"],
+    "expected_keywords": ["8:00 AM", "6:00 PM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q13",
+    "question": "Why are personal Wi-Fi routers banned inside hostel rooms?",
+    "expected_sources": ["IT-2026-04", "past_resolved_tickets.csv"],
+    "expected_keywords": ["personal"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q14",
+    "question": "What should a student include when logging an online exam Wi-Fi or network ticket?",
+    "expected_sources": ["IT-2026-04"],
+    "expected_keywords": ["MAC", "6-hour"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q15",
+    "question": "Which internal phone extension reaches the 24x7 Gate-2 ambulance and medical officer?",
+    "expected_sources": ["SEC-2026-05", "hostel_blocks_directory.json"],
+    "expected_keywords": ["1111"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q16",
+    "question": "Who handles round-the-clock anti-ragging escalations and on what extension?",
+    "expected_sources": ["SEC-2026-05", "hostel_blocks_directory.json"],
+    "expected_keywords": ["2222"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q17",
+    "question": "When must hostel corridors maintain quiet hours every night?",
+    "expected_sources": ["SEC-2026-05", "hostel_manual.txt"],
+    "expected_keywords": ["11:00 PM", "6:00 AM"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q18",
+    "question": "Are 800W electric kettles permitted inside hostel pantry alcoves?",
+    "expected_sources": ["SEC-2026-05", "hostel_manual.txt"],
+    "expected_keywords": ["800W", "pantry"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q19",
+    "question": "How do Central Library hours change during end-semester examination weeks?",
+    "expected_sources": ["LIB-2026-06", "library_exam_transport.md"],
+    "expected_keywords": ["24x7"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q20",
+    "question": "On which evening does anti-mosquito fogging run and what color bins hold dry waste?",
+    "expected_sources": ["HK-2026-08"],
+    "expected_keywords": ["Wednesday", "blue"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q21",
+    "question": "Which weekdays are scheduled for hostel laundry pickup at the ground counter?",
+    "expected_sources": ["HK-2026-08", "hostel_manual.txt"],
+    "expected_keywords": ["Monday", "Wednesday", "Friday"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q22",
+    "question": "How long do students have to claim lost items from Main Gate Lost-and-Found?",
+    "expected_sources": ["TRP-2026-07"],
+    "expected_keywords": ["14"],
+    "answerable": true
+  },
+  {
+    "question_id": "Q23",
+    "question": "What is the tuition scholarship refund percentage for international exchange students in Paris?",
+    "expected_sources": [],
+    "expected_keywords": [],
+    "answerable": false
+  },
+  {
+    "question_id": "Q24",
+    "question": "What is the parking fee for private helicopters on top of Academic Block 9?",
+    "expected_sources": [],
+    "expected_keywords": [],
+    "answerable": false
+  },
+  {
+    "question_id": "Q25",
+    "question": "Which cryptocurrency wallet does the KL University canteen accept for midnight pizza?",
+    "expected_sources": [],
+    "expected_keywords": [],
+    "answerable": false
+  }
+]

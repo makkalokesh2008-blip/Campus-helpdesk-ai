@@ -1,0 +1,262 @@
+{
+  "total_questions": 25,
+  "answerable_questions": 22,
+  "unanswerable_questions": 3,
+  "k": 5,
+  "recall_at_1": 0.7727,
+  "recall_at_3": 0.9091,
+  "recall_at_5": 0.9091,
+  "retrieval_hit_rate": 0.9091,
+  "mrr": 0.8409,
+  "answer_faithfulness": 0.8636,
+  "abstention_accuracy": 1.0,
+  "results": [
+    {
+      "question_id": "Q01",
+      "question": "By what hour at night do undergraduate students need to scan their biometric entry on weekdays?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_manual.txt (Section 2)"
+    },
+    {
+      "question_id": "Q02",
+      "question": "How late can students return to Hostel-B on a Saturday night or institute holiday?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_manual.txt (Section 2)"
+    },
+    {
+      "question_id": "Q03",
+      "question": "What is the cut-off time to file an online late-entry gate pass for lab research?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_manual.txt (Section 2)"
+    },
+    {
+      "question_id": "Q04",
+      "question": "Compare weekday vs Sunday morning breakfast hours at the Central Mess.",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular CM-2026-02 \u2014 Mess & Dining Committee"
+    },
+    {
+      "question_id": "Q05",
+      "question": "When does evening dinner service end in the Central Mess?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular CM-2026-02 \u2014 Mess & Dining Committee"
+    },
+    {
+      "question_id": "Q06",
+      "question": "If a resident has fever, before what time should they request a dinner sick-tray?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular CM-2026-02 \u2014 Mess & Dining Committee"
+    },
+    {
+      "question_id": "Q07",
+      "question": "What is the minimum continuous approved leave period to claim a mess fee rebate?",
+      "answerable": true,
+      "first_hit_rank": 2,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "kl_hostel_rules_handbook.pdf"
+    },
+    {
+      "question_id": "Q08",
+      "question": "How quickly must stale food or dining hygiene complaints be sample-tested?",
+      "answerable": true,
+      "first_hit_rank": null,
+      "abstained": false,
+      "hit_at_k": false,
+      "faithful": false,
+      "top_citation": "kl_hostel_rules_handbook.pdf"
+    },
+    {
+      "question_id": "Q09",
+      "question": "What target SLA applies to live electrical sparks, burst pipelines, or RO water purifier faults?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular MT-2026-03 \u2014 Estate & Hostel Maintenance Division"
+    },
+    {
+      "question_id": "Q10",
+      "question": "How long do medium and low priority maintenance or carpentry fixes take?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular MT-2026-03 \u2014 Estate & Hostel Maintenance Division"
+    },
+    {
+      "question_id": "Q11",
+      "question": "If I leave the Central Library at midnight, which transit option and extension can I use?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": false,
+      "top_citation": "library_exam_transport.md (Section 1)"
+    },
+    {
+      "question_id": "Q12",
+      "question": "At what times do weekend buses depart Main Gate toward the Railway Station?",
+      "answerable": true,
+      "first_hit_rank": 2,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "kl_hostel_rules_handbook.pdf"
+    },
+    {
+      "question_id": "Q13",
+      "question": "Why are personal Wi-Fi routers banned inside hostel rooms?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular IT-2026-04 \u2014 Computer & Network Services Centre (CNSC)"
+    },
+    {
+      "question_id": "Q14",
+      "question": "What should a student include when logging an online exam Wi-Fi or network ticket?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular IT-2026-04 \u2014 Computer & Network Services Centre (CNSC)"
+    },
+    {
+      "question_id": "Q15",
+      "question": "Which internal phone extension reaches the 24x7 Gate-2 ambulance and medical officer?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_blocks_directory.json (Campus-Common)"
+    },
+    {
+      "question_id": "Q16",
+      "question": "Who handles round-the-clock anti-ragging escalations and on what extension?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular SEC-2026-05 \u2014 Campus Security & Anti-Ragging Squad"
+    },
+    {
+      "question_id": "Q17",
+      "question": "When must hostel corridors maintain quiet hours every night?",
+      "answerable": true,
+      "first_hit_rank": null,
+      "abstained": false,
+      "hit_at_k": false,
+      "faithful": false,
+      "top_citation": "Circular CM-2026-02 \u2014 Mess & Dining Committee"
+    },
+    {
+      "question_id": "Q18",
+      "question": "Are 800W electric kettles permitted inside hostel pantry alcoves?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_manual.txt (Section 3)"
+    },
+    {
+      "question_id": "Q19",
+      "question": "How do Central Library hours change during end-semester examination weeks?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular LIB-2026-06 \u2014 Central Library & Learning Commons"
+    },
+    {
+      "question_id": "Q20",
+      "question": "On which evening does anti-mosquito fogging run and what color bins hold dry waste?",
+      "answerable": true,
+      "first_hit_rank": 2,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "kl_hostel_rules_handbook.pdf"
+    },
+    {
+      "question_id": "Q21",
+      "question": "Which weekdays are scheduled for hostel laundry pickup at the ground counter?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "hostel_manual.txt (Section 4)"
+    },
+    {
+      "question_id": "Q22",
+      "question": "How long do students have to claim lost items from Main Gate Lost-and-Found?",
+      "answerable": true,
+      "first_hit_rank": 1,
+      "abstained": false,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": "Circular TRP-2026-07 \u2014 Campus Transport & Mobility Cell"
+    },
+    {
+      "question_id": "Q23",
+      "question": "What is the tuition scholarship refund percentage for international exchange students in Paris?",
+      "answerable": false,
+      "abstained": true,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": null
+    },
+    {
+      "question_id": "Q24",
+      "question": "What is the parking fee for private helicopters on top of Academic Block 9?",
+      "answerable": false,
+      "abstained": true,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": null
+    },
+    {
+      "question_id": "Q25",
+      "question": "Which cryptocurrency wallet does the KL University canteen accept for midnight pizza?",
+      "answerable": false,
+      "abstained": true,
+      "hit_at_k": true,
+      "faithful": true,
+      "top_citation": null
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "scope": "Hostel-A",
+    "display_name": "KL Boys Residence Block A (Hostel-A)",
+    "warden_name": "Dr. Anitha Rao",
+    "warden_email": "warden.a@campus.edu",
+    "floors": 4,
+    "wings": ["Wing 1", "Wing 2"],
+    "capacity_beds": 320,
+    "facilities": ["RO Drinking Water Bays on Floors 1 & 3", "Solar Hot Water Header", "Campus-Secure Wi-Fi + Ethernet", "Biometric Turnstile Entry"],
+    "maintenance_contacts": ["RO Technician Team-A (Ext. 3101)", "Electrician Shift-A (Ext. 3102)", "Plumber Desk-A (Ext. 3103)"]
+  },
+  {
+    "scope": "Hostel-B",
+    "display_name": "KL Residence Block B (Hostel-B)",
+    "warden_name": "Dr. R. K. Sharma",
+    "warden_email": "warden.b@campus.edu",
+    "floors": 4,
+    "wings": ["Wing 1", "Wing 2", "Wing 3"],
+    "capacity_beds": 410,
+    "facilities": ["Wing 2 Pantry RO Purifier", "Common Reading Lounge", "Ground Floor Laundry Counter", "Biometric Gate Scanner"],
+    "maintenance_contacts": ["RO Technician Team-B (Ext. 3201)", "Plumber Ramesh (Ext. 3203)", "Electrician Shift-B (Ext. 3202)"]
+  },
+  {
+    "scope": "Hostel-C",
+    "display_name": "KL Residence Block C (Hostel-C)",
+    "warden_name": "Dr. Karthik Nair",
+    "warden_email": "warden.c@campus.edu",
+    "floors": 4,
+    "wings": ["Wing 1", "Wing 2"],
+    "capacity_beds": 360,
+    "facilities": ["Dual Overhead Borehole Tanks", "RO Purifier Stations", "Rooftop Solar Geyser Array", "Study & Indoor Games Room"],
+    "maintenance_contacts": ["Maintenance Desk-C (Ext. 3301)", "Carpentry Unit (Ext. 3304)", "Sanitation Supervisor (Ext. 3305)"]
+  },
+  {
+    "scope": "Central-Mess",
+    "display_name": "KL Central Dining & Mess Complex",
+    "warden_name": "Prof. Meera Iyer",
+    "warden_email": "warden.mess@campus.edu",
+    "floors": 2,
+    "wings": ["Dining Hall 1 (North)", "Dining Hall 2 (South)", "Sick-Tray Dispatch Counter"],
+    "capacity_beds": 1200,
+    "facilities": ["4-Meal Daily Dining Service", "2-Hour Stale Food Sample Inspection Lab", "Digital Mess Rebate Ledger", "Roasting & Dish Sterilization Line"],
+    "maintenance_contacts": ["Mess Inspection Officer (Ext. 3401)", "Kitchen Hygiene Supervisor (Ext. 3402)"]
+  },
+  {
+    "scope": "Campus-Common",
+    "display_name": "Academic Blocks, Central Library, Transport & Core IT",
+    "warden_name": "KL Campus Admin (Campus Desk)",
+    "warden_email": "admin@campus.edu",
+    "floors": 6,
+    "wings": ["Academic Block 1–3", "Central Library (24x7 Exam Wing)", "Main Gate & Electric Shuttle Bay", "Health Centre Gate-2"],
+    "capacity_beds": 0,
+    "facilities": ["24x7 Gate-2 Ambulance (Ext. 1111)", "Night Safety Van 10:30 PM–1:30 AM (Ext. 4400)", "CNSC Core Wi-Fi NOC", "Main Gate Lost-and-Found"],
+    "maintenance_contacts": ["Admin Campus Desk (Ext. 4000)", "CNSC Wi-Fi NOC (Ext. 4100)", "Chief Warden Security (Ext. 2222)"]
+  }
+]

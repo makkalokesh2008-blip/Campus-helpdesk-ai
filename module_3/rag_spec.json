@@ -1,0 +1,19 @@
+{
+  "vector_store": "chromadb",
+  "collection_name": "campus_circulars_v1",
+  "chroma_host_env": "CHROMA_HOST",
+  "chroma_port_env": "CHROMA_PORT",
+  "chunking": {
+    "strategy": "recursive_markdown_paragraph",
+    "chunk_size_tokens": 350,
+    "chunk_overlap_tokens": 60
+  },
+  "metadata_schema": ["circular_id", "source", "category", "effective_date", "hostel_scope"],
+  "evaluation": {
+    "metrics": ["recall_at_5", "mrr", "citation_faithfulness", "groundedness_score"],
+    "minimum_gates": {
+      "recall_at_5": 0.9,
+      "citation_faithfulness": 0.95
+    }
+  }
+}
