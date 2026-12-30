@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Campus Helpdesk AI Architecture">
+  <defs>
+    <style>
+      .bg { fill: #090b0f; }
+      .panel { fill: #11151c; stroke: #263040; stroke-width: 1.5; rx: 10; }
+      .card { fill: #171d27; stroke: #2e3a4e; stroke-width: 1.25; rx: 8; }
+      .future { fill: #11151c; stroke: #2a3444; stroke-width: 1.25; stroke-dasharray: 5 4; rx: 8; }
+      .title { fill: #f3f5f8; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; }
+      .subtitle { fill: #93a1b5; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 12px; }
+      .h3 { fill: #e6ebf2; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 13.5px; font-weight: 600; }
+      .body { fill: #9aa7ba; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+      .badge-live { fill: #0d2b22; stroke: #10b981; stroke-width: 1; }
+      .badge-live-text { fill: #34d399; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 600; }
+      .badge-plan { fill: #292011; stroke: #f59e0b; stroke-width: 1; }
+      .badge-plan-text { fill: #fbbf24; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 600; }
+      .line { stroke: #4b5c78; stroke-width: 1.6; fill: none; }
+      .line-accent { stroke: #10b981; stroke-width: 1.8; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5c78"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="560" rx="12"/>
+  <text x="32" y="38" class="title">GENAI Project #33 — Campus &amp; Hostel Helpdesk AI Architecture</text>
+  <text x="32" y="58" class="subtitle">Foundation + Module 1 (Live) with Independent Microservice Boundaries for Modules 2–4</text>
+
+  <!-- Frontend Console -->
+  <rect class="panel" x="32" y="84" width="250" height="330"/>
+  <text x="50" y="112" class="h3">Operations Console</text>
+  <text x="50" y="129" class="body">React + Vite + TS (:5173)</text>
+  <rect class="badge-live" x="208" y="96" width="56" height="20" rx="4"/>
+  <text x="222" y="110" class="badge-live-text">LIVE</text>
+
+  <rect class="card" x="48" y="148" width="218" height="54"/>
+  <text x="60" y="170" class="h3">Auth &amp; Token Interceptor</text>
+  <text x="60" y="187" class="body">JWT Bearer + Auto-Refresh 401</text>
+
+  <rect class="card" x="48" y="214" width="218" height="96"/>
+  <text x="60" y="236" class="h3">Multimodal Triage Tabs</text>
+  <text x="60" y="255" class="body">• Text Circular Q&amp;A</text>
+  <text x="60" y="272" class="body">• Audio Recorder &amp; Upload</text>
+  <text x="60" y="289" class="body">• Video Rules &amp; Photo Triage</text>
+
+  <rect class="card" x="48" y="322" width="218" height="74"/>
+  <text x="60" y="344" class="h3">Ticket Queue &amp; Inspector</text>
+  <text x="60" y="362" class="body">Role-filtered Queue +</text>
+  <text x="60" y="378" class="body">Validated JSON Payload Drawer</text>
+
+  <!-- Shared Auth Layer -->
+  <rect class="panel" x="342" y="84" width="330" height="142"/>
+  <text x="360" y="112" class="h3">Auth Microservice (:8000)</text>
+  <text x="360" y="129" class="body">services/auth_service + shared/auth_deps.py</text>
+  <rect class="badge-live" x="598" y="96" width="56" height="20" rx="4"/>
+  <text x="612" y="110" class="badge-live-text">LIVE</text>
+  <text x="360" y="156" class="body">POST /auth/register | /login | /refresh</text>
+  <text x="360" y="174" class="body">GET  /auth/me       | /health</text>
+  <text x="360" y="196" class="body">Argon2id + HS256 JWT + SQLite Users</text>
+  <text x="360" y="213" class="body">Roles: student | warden | admin</text>
+
+  <!-- Module 1 Service -->
+  <rect class="panel" x="342" y="246" width="330" height="208"/>
+  <text x="360" y="274" class="h3">Module 1: Multimodal Intake (:8001)</text>
+  <text x="360" y="291" class="body">services/module1_multimodal</text>
+  <rect class="badge-live" x="598" y="258" width="56" height="20" rx="4"/>
+  <text x="612" y="272" class="badge-live-text">LIVE</text>
+  <text x="360" y="318" class="body">POST /api/v1/m1/text  (Circular Q&amp;A)</text>
+  <text x="360" y="336" class="body">POST /api/v1/m1/audio (Speech -&gt; Ticket)</text>
+  <text x="360" y="354" class="body">POST /api/v1/m1/video (Rules -&gt; MCQs)</text>
+  <text x="360" y="372" class="body">POST /api/v1/m1/image (Photo Triage)</text>
+  <text x="360" y="394" class="body">GET  /api/v1/tickets  (Owner / Warden)</text>
+  <text x="360" y="412" class="body">PATCH /api/v1/tickets/{id}/status</text>
+  <text x="360" y="434" class="body">Strict Pydantic v2 + SQLite Tickets</text>
+
+  <!-- Provider & Storage Column -->
+  <rect class="panel" x="732" y="84" width="356" height="214"/>
+  <text x="750" y="112" class="h3">Resilient Provider Pipeline</text>
+  <text x="750" y="129" class="body">Gemini -&gt; OpenAI -&gt; Ollama -&gt; Heuristic</text>
+  <rect class="card" x="748" y="146" width="324" height="62"/>
+  <text x="760" y="168" class="h3">External / Local Models (Optional)</text>
+  <text x="760" y="186" class="body">GEMINI_API_KEY | OPENAI_API_KEY | OLLAMA</text>
+  <text x="760" y="201" class="body">Local Whisper / Pillow / Wave inspection</text>
+  <rect class="card" x="748" y="220" width="324" height="62"/>
+  <text x="760" y="242" class="h3">Zero-Crash Deterministic Fallback</text>
+  <text x="760" y="260" class="body">campus_circulars.json grounded Q&amp;A +</text>
+  <text x="760" y="275" class="body">Flagged via X-Provider-Mode header</text>
+
+  <!-- Roadmap Modules 2-4 -->
+  <rect class="future" x="732" y="318" width="356" height="136"/>
+  <text x="750" y="344" class="h3">Roadmap: Modules 2–4</text>
+  <rect class="badge-plan" x="984" y="328" width="88" height="20" rx="4"/>
+  <text x="996" y="342" class="badge-plan-text">PLANNED</text>
+  <text x="750" y="370" class="body">M2 (:8002) RAG Policy &amp; Vector Store</text>
+  <text x="750" y="390" class="body">M3 (:8003) SLA Escalation &amp; Dispatch Agent</text>
+  <text x="750" y="410" class="body">M4 (:8004) Hostel Analytics &amp; Anomaly Feed</text>
+  <text x="750" y="432" class="body">Docker Compose + API Gateway + MongoDB</text>
+
+  <!-- Footer -->
+  <rect class="panel" x="32" y="476" width="1056" height="54"/>
+  <text x="50" y="500" class="h3">Security &amp; Contract Guarantees</text>
+  <text x="50" y="518" class="body">JSON-only error handlers (401/403/422/500) • Student ownership isolation • Warden/Admin ticket transitions • Exact M1 schemas</text>
+
+  <!-- Connectors -->
+  <path class="line-accent" d="M 282 175 L 342 155" marker-end="url(#arrow-green)"/>
+  <path class="line-accent" d="M 282 270 L 342 330" marker-end="url(#arrow-green)"/>
+  <path class="line" d="M 507 226 L 507 246" marker-end="url(#arrow)"/>
+  <path class="line" d="M 672 330 L 732 200" marker-end="url(#arrow)"/>
+</svg>

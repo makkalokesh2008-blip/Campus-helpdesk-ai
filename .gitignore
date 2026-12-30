@@ -1,0 +1,64 @@
+# Environment & Secrets (NEVER commit secrets)
+.env
+*.env
+infra/.env
+module_jwt/.env
+module_1/.env
+module_2/.env
+module_3/.env
+module_4/.env
+!.env.example
+!infra/.env.example
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+module_1/frontend/node_modules/
+module_1/frontend/dist/
+module_1/frontend/.vite/
+
+# Local Storage, Vector DBs & Databases
+module_jwt/data/
+module_1/data/uploads/
+vector_db/
+module_3/vector_db/
+chroma_data/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+
+# Local Runtime Logs & PIDs
+logs/
+scripts/bin/
+.local_pids.json
+
+# Model Checkpoints / Weights
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.gguf
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
