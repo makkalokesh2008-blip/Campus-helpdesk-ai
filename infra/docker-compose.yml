@@ -1,0 +1,208 @@
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - campus_net
+
+  chromadb:
+    image: chromadb/chroma:1.5.9
+    restart: unless-stopped
+    volumes:
+      - chroma_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus_net
+
+  module_jwt:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.jwt
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-mongodb://mongodb:27017/campus_helpdesk}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
+      STORAGE_BACKEND: mongo
+      ALLOW_SQLITE_FALLBACK: "false"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus_net
+
+  module_1:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.module1
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MONGODB_URI: ${DOCKER_MONGODB_URI:-mongodb://mongodb:27017/campus_helpdesk}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
+      STORAGE_BACKEND: mongo
+      ALLOW_SQLITE_FALLBACK: "false"
+    volumes:
+      - m1_uploads:/app/module_1/data/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      module_jwt:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    # Scalable independently via: docker compose -f infra/docker-compose.yml up -d --scale module_1=2
+    networks:
+      - campus_net
+
+  module_2:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.module2
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      module_jwt:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    # Scalable independently via: docker compose -f infra/docker-compose.yml up -d --scale module_2=2
+    networks:
+      - campus_net
+
+  module_3:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.module3
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: "8000"
+      CHROMA_MODE: http
+    volumes:
+      - m3_vector_db:/app/module_3/vector_db
+    depends_on:
+      module_jwt:
+        condition: service_healthy
+      chromadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    # Scalable independently via: docker compose -f infra/docker-compose.yml up -d --scale module_3=2
+    networks:
+      - campus_net
+
+  module_4:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.module4
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      module_jwt:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus_net
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.frontend
+      args:
+        VITE_AUTH_API_URL: /api
+        VITE_MODULE1_API_URL: ""
+        VITE_MODULE2_API_URL: ""
+        VITE_MODULE3_API_URL: ""
+        VITE_MODULE4_API_URL: ""
+        VITE_SHOW_DEMO_HINTS: ${VITE_SHOW_DEMO_HINTS:-true}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus_net
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      module_jwt:
+        condition: service_healthy
+      module_1:
+        condition: service_healthy
+      module_2:
+        condition: service_healthy
+      module_3:
+        condition: service_healthy
+      module_4:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus_net
+
+volumes:
+  mongo_data:
+  chroma_data:
+  m1_uploads:
+  m3_vector_db:
+
+networks:
+  campus_net:
+    driver: bridge

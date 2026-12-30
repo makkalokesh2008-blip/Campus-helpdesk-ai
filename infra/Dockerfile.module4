@@ -1,0 +1,22 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    USE_HUB_KERNELS=0
+
+COPY module_4/requirements.txt /app/module_4/requirements.txt
+RUN pip install --no-cache-dir -r /app/module_4/requirements.txt
+
+COPY shared /app/shared
+COPY module_jwt /app/module_jwt
+COPY module_1/__init__.py /app/module_1/__init__.py
+COPY module_1/backend /app/module_1/backend
+COPY module_2/__init__.py /app/module_2/__init__.py
+COPY module_2/data /app/module_2/data
+COPY module_4 /app/module_4
+
+EXPOSE 8004
+
+CMD ["uvicorn", "module_4.main:app", "--host", "0.0.0.0", "--port", "8004"]
