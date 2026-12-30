@@ -42,6 +42,7 @@ VALID_CATEGORIES = (
     "security",
     "network",
     "carpentry",
+    "transport",
     "general_inquiry",
 )
 
@@ -54,6 +55,7 @@ DEPARTMENT_BY_CATEGORY = {
     "security": "Campus Security & Warden Desk",
     "network": "Network & IT Services",
     "carpentry": "Carpentry & Civil Works",
+    "transport": "Campus Transport & Mobility Cell",
     "general_inquiry": "Campus Helpdesk Triage Desk",
 }
 

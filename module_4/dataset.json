@@ -658,5 +658,195 @@
     "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
     "input": "Sir, Unauthorized stranger climbing perimeter security fence in Hostel-A",
     "output": "{\"category\": \"security\", \"department\": \"Campus Security & Warden Desk\", \"urgency\": \"critical\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Shuttle bus number 4 skipped the Main Gate stop during morning 8:30 AM rush.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"medium\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Electric shuttle battery died outside Academic Block 2 leaving students stranded.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"high\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Weekend bus to railway station departed 10 minutes early without notice.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"medium\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Night safety van did not arrive at Central Library at 11:15 PM.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"high\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Bus pass QR scanner on campus shuttle route 2 is broken.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Overcrowding on 9:00 AM shuttle from Hostel-C circle to main campus.",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"medium\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Can I stay out until 1:00 AM on a Tuesday without filing a late entry pass?",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Hostel Chief Warden Office\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "What is the weekday and weekend hostel biometric curfew timing?",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Hostel Chief Warden Office\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "I live in Hostel-A but want to report a broken fan inside Hostel-C Room 704.",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Hostel Chief Warden Office\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Are 800W electric kettles allowed inside Hostel-B student bedrooms?",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Hostel Chief Warden Office\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Before what time should I submit a dinner sick-tray request if I have fever?",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"low\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "How many continuous approved leave days are needed for a mess fee rebate?",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"low\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "What is the SLA response time for live sparks or short circuits in hostel rooms?",
+    "output": "{\"category\": \"electrical\", \"department\": \"Electrical Maintenance\", \"urgency\": \"critical\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "What is the target SLA for RO drinking water purifier faults in hostel pantries?",
+    "output": "{\"category\": \"water_supply\", \"department\": \"Water Works & RO Maintenance\", \"urgency\": \"high\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Which extension number reaches the 24x7 anti-ragging squad and Gate-2 ambulance?",
+    "output": "{\"category\": \"security\", \"department\": \"Campus Security & Anti-Ragging Squad\", \"urgency\": \"critical\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "When does quiet hours start inside hostel corridors every night?",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Hostel Chief Warden Office\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "How can I claim a water bottle left on the campus shuttle yesterday?",
+    "output": "{\"category\": \"transport\", \"department\": \"Campus Transport & Mobility Cell\", \"urgency\": \"low\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 48}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Where do I report a broken projector inside Academic Block 3 Seminar Hall?",
+    "output": "{\"category\": \"general_inquiry\", \"department\": \"Academic Estate Operations\", \"urgency\": \"medium\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "RO water purifier cooler on Hostel-A 2nd floor dispensing warm muddy water.",
+    "output": "{\"category\": \"water_supply\", \"department\": \"Water Works & RO Maintenance\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Hostel-B Ground Floor drinking water tap has no pressure since morning.",
+    "output": "{\"category\": \"water_supply\", \"department\": \"Water Works & RO Maintenance\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-B\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Drinking water dispenser inside Hostel-C Wing 1 is completely empty.",
+    "output": "{\"category\": \"water_supply\", \"department\": \"Water Works & RO Maintenance\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-C\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Mess hall RO drinking water tank smells stale near handwash area.",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"high\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Aaj Central Mess dinner mein dal kharab thi aur rice kaccha tha.",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"high\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Cold chapatis and watery sambar served for Hostel-B residents at Central Mess lunch.",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"medium\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Hair found in breakfast upma plate at Central Mess counter 3.",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"high\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Lunch tray counter ran out of plates during peak 1:15 PM slot.",
+    "output": "{\"category\": \"mess_food\", \"department\": \"Mess & Dining Committee\", \"urgency\": \"medium\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Smoke and electrical sparks near Hostel-A staircase junction box!",
+    "output": "{\"category\": \"electrical\", \"department\": \"Electrical Maintenance\", \"urgency\": \"critical\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Gas smell leaking near Central Mess kitchen back entrance!",
+    "output": "{\"category\": \"security\", \"department\": \"Campus Security & Anti-Ragging Squad\", \"urgency\": \"critical\", \"recommended_scope\": \"Central-Mess\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Fire alarm panel blinking red in Central Library basement!",
+    "output": "{\"category\": \"security\", \"department\": \"Campus Security & Anti-Ragging Squad\", \"urgency\": \"critical\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Stranger jumped over boundary wall behind Hostel-C cricket net.",
+    "output": "{\"category\": \"security\", \"department\": \"Campus Security & Anti-Ragging Squad\", \"urgency\": \"critical\", \"recommended_scope\": \"Hostel-C\", \"sla_hours\": 2}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Academic Block Computer Lab 302 Ethernet switches have zero internet.",
+    "output": "{\"category\": \"network\", \"department\": \"Computer & Network Services Centre (CNSC)\", \"urgency\": \"high\", \"recommended_scope\": \"Campus-Common\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Hostel-A third floor Wing B access point keeps disconnecting every 5 minutes.",
+    "output": "{\"category\": \"network\", \"department\": \"Computer & Network Services Centre (CNSC)\", \"urgency\": \"medium\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Hostel-B Room 410 Wi-Fi signal dead after power outage.",
+    "output": "{\"category\": \"network\", \"department\": \"Computer & Network Services Centre (CNSC)\", \"urgency\": \"medium\", \"recommended_scope\": \"Hostel-B\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Hostel-C corridor Wi-Fi router LED stuck amber since 7 PM.",
+    "output": "{\"category\": \"network\", \"department\": \"Computer & Network Services Centre (CNSC)\", \"urgency\": \"medium\", \"recommended_scope\": \"Hostel-C\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Broken glass bottle left in Hostel-B staircase landing between floor 1 and 2.",
+    "output": "{\"category\": \"sanitation\", \"department\": \"Hostel Housekeeping & Sanitation\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-B\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Bad drainage odor coming from washrooms in Hostel-A Wing 1.",
+    "output": "{\"category\": \"sanitation\", \"department\": \"Hostel Housekeeping & Sanitation\", \"urgency\": \"medium\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 24}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Window latch broken and rain entering Hostel-C Room 307.",
+    "output": "{\"category\": \"carpentry\", \"department\": \"Carpentry & Furniture Unit\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-C\", \"sla_hours\": 8}"
+  },
+  {
+    "instruction": "You are KL University Campus Helpdesk Router. Classify the complaint and return strict raw JSON with keys: category, department, urgency, recommended_scope, sla_hours.",
+    "input": "Bunk bed ladder rung cracked in Hostel-A Room 215.",
+    "output": "{\"category\": \"carpentry\", \"department\": \"Carpentry & Furniture Unit\", \"urgency\": \"high\", \"recommended_scope\": \"Hostel-A\", \"sla_hours\": 8}"
   }
 ]

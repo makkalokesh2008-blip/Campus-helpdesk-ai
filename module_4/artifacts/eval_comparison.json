@@ -2,20 +2,20 @@
   "model_selected": "Qwen/Qwen2.5-1.5B-Instruct",
   "licence": "Apache-2.0",
   "eval_mode": "ollama",
-  "heldout_count": 24,
+  "heldout_count": 26,
   "base_model": {
     "name": "Ollama qwen2.5:1.5b (Zero-Shot)",
-    "routing_accuracy": 0.5,
-    "macro_f1": 0.4556,
-    "avg_latency_ms": 3032.118
+    "routing_accuracy": 0.3077,
+    "macro_f1": 0.2532,
+    "avg_latency_ms": 3008.501
   },
   "finetuned_model": {
     "name": "Ollama qwen2.5:1.5b (Domain-Adapted)",
-    "routing_accuracy": 0.7917,
-    "macro_f1": 0.7889,
-    "avg_latency_ms": 2969.958
+    "routing_accuracy": 0.6154,
+    "macro_f1": 0.531,
+    "avg_latency_ms": 3154.592
   },
-  "accuracy_gain": 0.2917,
+  "accuracy_gain": 0.3077,
   "comparisons": [
     {
       "id": "EVAL-01",
@@ -33,15 +33,15 @@
       "expected_category": "mess_food",
       "base_category": "sanitation",
       "base_correct": false,
-      "finetuned_category": "mess_food",
-      "finetuned_urgency": "high",
-      "finetuned_correct": true
+      "finetuned_category": "general_inquiry",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": false
     },
     {
       "id": "EVAL-03",
       "input": "Requesting mess rebate form for 5-day medical leave",
       "expected_category": "mess_food",
-      "base_category": "sanitation",
+      "base_category": "general_inquiry",
       "base_correct": false,
       "finetuned_category": "mess_food",
       "finetuned_urgency": "low",
@@ -51,8 +51,8 @@
       "id": "EVAL-04",
       "input": "Water purifier not working in Hostel-A floor 1 pantry",
       "expected_category": "water_supply",
-      "base_category": "water_supply",
-      "base_correct": true,
+      "base_category": "sanitation",
+      "base_correct": false,
       "finetuned_category": "water_supply",
       "finetuned_urgency": "low",
       "finetuned_correct": true
@@ -64,7 +64,7 @@
       "base_category": "sanitation",
       "base_correct": false,
       "finetuned_category": "water_supply",
-      "finetuned_urgency": "medium",
+      "finetuned_urgency": "low",
       "finetuned_correct": true
     },
     {
@@ -111,8 +111,8 @@
       "id": "EVAL-10",
       "input": "Bathroom flush cistern overflowing onto corridor in Hostel-B",
       "expected_category": "plumbing",
-      "base_category": "plumbing",
-      "base_correct": true,
+      "base_category": "sanitation",
+      "base_correct": false,
       "finetuned_category": "plumbing",
       "finetuned_urgency": "high",
       "finetuned_correct": true
@@ -131,8 +131,8 @@
       "id": "EVAL-12",
       "input": "Shower drain choked with stagnant water in Hostel-C ground floor",
       "expected_category": "plumbing",
-      "base_category": "plumbing",
-      "base_correct": true,
+      "base_category": "sanitation",
+      "base_correct": false,
       "finetuned_category": "water_supply",
       "finetuned_urgency": "low",
       "finetuned_correct": false
@@ -143,9 +143,9 @@
       "expected_category": "sanitation",
       "base_category": "sanitation",
       "base_correct": true,
-      "finetuned_category": "sanitation",
-      "finetuned_urgency": "medium",
-      "finetuned_correct": true
+      "finetuned_category": "plumbing",
+      "finetuned_urgency": "low",
+      "finetuned_correct": false
     },
     {
       "id": "EVAL-14",
@@ -161,7 +161,7 @@
       "id": "EVAL-15",
       "input": "Smoke detector beeping near Hostel-B basement generator room",
       "expected_category": "security",
-      "base_category": "sanitation",
+      "base_category": "plumbing",
       "base_correct": false,
       "finetuned_category": "security",
       "finetuned_urgency": "critical",
@@ -184,15 +184,15 @@
       "base_category": "network",
       "base_correct": true,
       "finetuned_category": "network",
-      "finetuned_urgency": "medium",
+      "finetuned_urgency": "low",
       "finetuned_correct": true
     },
     {
       "id": "EVAL-18",
       "input": "Ethernet LAN jack in Academic Block seminar hall has no link",
       "expected_category": "network",
-      "base_category": "network",
-      "base_correct": true,
+      "base_category": "plumbing",
+      "base_correct": false,
       "finetuned_category": "network",
       "finetuned_urgency": "low",
       "finetuned_correct": true
@@ -201,7 +201,7 @@
       "id": "EVAL-19",
       "input": "Wooden entrance door mortise lock cylinder stuck in Hostel-C Room 209",
       "expected_category": "carpentry",
-      "base_category": "plumbing",
+      "base_category": "security",
       "base_correct": false,
       "finetuned_category": "carpentry",
       "finetuned_urgency": "low",
@@ -211,7 +211,7 @@
       "id": "EVAL-20",
       "input": "Cupboard wooden hinge snapped inside Hostel-B Room 221",
       "expected_category": "carpentry",
-      "base_category": "plumbing",
+      "base_category": "sanitation",
       "base_correct": false,
       "finetuned_category": "carpentry",
       "finetuned_urgency": "low",
@@ -233,9 +233,9 @@
       "expected_category": "general_inquiry",
       "base_category": "general_inquiry",
       "base_correct": true,
-      "finetuned_category": "general_inquiry",
+      "finetuned_category": "network",
       "finetuned_urgency": "low",
-      "finetuned_correct": true
+      "finetuned_correct": false
     },
     {
       "id": "EVAL-23",
@@ -256,6 +256,26 @@
       "finetuned_category": "general_inquiry",
       "finetuned_urgency": "low",
       "finetuned_correct": true
+    },
+    {
+      "id": "EVAL-25",
+      "input": "Campus shuttle bus #3 skipped the Hostel-B pickup bay at 8:40 AM",
+      "expected_category": "transport",
+      "base_category": "plumbing",
+      "base_correct": false,
+      "finetuned_category": "network",
+      "finetuned_urgency": "low",
+      "finetuned_correct": false
+    },
+    {
+      "id": "EVAL-26",
+      "input": "Central Mess drinking water cooler near tray return is leaking onto floor",
+      "expected_category": "mess_food",
+      "base_category": "water_supply",
+      "base_correct": false,
+      "finetuned_category": "water_supply",
+      "finetuned_urgency": "medium",
+      "finetuned_correct": false
     }
   ]
 }
