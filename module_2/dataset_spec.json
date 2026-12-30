@@ -1,0 +1,18 @@
+{
+  "dataset_name": "campus_helpdesk_complaints_v1",
+  "splits": { "train": 0.8, "validation": 0.1, "test": 0.1 },
+  "label_space": [
+    "mess_food",
+    "electrical",
+    "plumbing",
+    "sanitation",
+    "security",
+    "network",
+    "carpentry",
+    "general_inquiry"
+  ],
+  "urgency_space": ["low", "medium", "high", "critical"],
+  "required_fields": ["transcript", "hostel_block", "category", "urgency", "department", "summary"],
+  "pii_redaction": ["phone_number", "room_pin", "personal_id"],
+  "evaluation_metrics": ["macro_f1", "critical_recall", "rouge_l", "exact_department_match"]
+}

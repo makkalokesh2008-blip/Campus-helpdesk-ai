@@ -1,0 +1,23 @@
+# Module 2 Transformer Architecture Configuration (Specification)
+models:
+  encoder_classifier:
+    backbone: custom-bert-base
+    hidden_size: 384
+    num_hidden_layers: 6
+    num_attention_heads: 6
+    max_seq_length: 256
+    losses:
+      category: cross_entropy_label_smoothing_0.05
+      urgency: focal_loss_gamma_2.0
+  decoder_generator:
+    backbone: custom-gpt-mini
+    vocab_size: 32000
+    context_length: 1024
+    num_layers: 6
+    num_heads: 8
+  encoder_decoder_summarizer:
+    backbone: custom-t5-small
+    d_model: 512
+    num_encoder_layers: 6
+    num_decoder_layers: 6
+    beam_width: 4

@@ -1,0 +1,53 @@
+{
+  "dataset_name": "campus_helpdesk_complaints_v3_leakfree",
+  "source": "15 distinct complaint families per category (135 families total, Hinglish + noisy paraphrases, urgency-aligned cues)",
+  "licence": "MIT / Academic Coursework",
+  "cleaning_steps": [
+    "whitespace normalization",
+    "strict family-level 60/20/20 split (zero template leakage across train/val/test)",
+    "9 campus domains including water_supply",
+    "urgency-consistent prompt prefixes"
+  ],
+  "total_records": 3240,
+  "categories": [
+    "mess_food",
+    "water_supply",
+    "plumbing",
+    "electrical",
+    "sanitation",
+    "network",
+    "carpentry",
+    "security",
+    "general_inquiry"
+  ],
+  "urgencies": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+  ],
+  "class_counts": {
+    "mess_food": 360,
+    "water_supply": 360,
+    "plumbing": 360,
+    "electrical": 360,
+    "sanitation": 360,
+    "network": 360,
+    "carpentry": 360,
+    "security": 360,
+    "general_inquiry": 360
+  },
+  "urgency_counts": {
+    "high": 960,
+    "medium": 1032,
+    "low": 864,
+    "critical": 384
+  },
+  "split_counts": {
+    "test": 648,
+    "train": 1944,
+    "val": 648
+  },
+  "zero_family_leakage_verified": true,
+  "seed": 42
+}
