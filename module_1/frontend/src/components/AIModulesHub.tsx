@@ -516,6 +516,28 @@ export function AIModulesHub() {
             />
           ) : (
             <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 text-xs">
+                  <div className="font-bold text-[#0F2B5B]">Encoder Classifier</div>
+                  <p className="text-slate-600 mt-1">Reads a student complaint bidirectionally to predict category &amp; urgency for routing.</p>
+                  <code className="mt-1.5 block text-[10px] text-blue-700">POST /api/v1/m2/encoder/predict</code>
+                </div>
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 text-xs">
+                  <div className="font-bold text-indigo-950">Bidirectional MLM</div>
+                  <p className="text-slate-600 mt-1">Fills one or multiple <code>[MASK]</code> tokens using campus circular &amp; complaint context.</p>
+                  <code className="mt-1.5 block text-[10px] text-indigo-700">POST /api/v1/m2/encoder/fill-mask</code>
+                </div>
+                <div className="rounded-xl border border-purple-200 bg-purple-50/50 p-3.5 text-xs">
+                  <div className="font-bold text-purple-950">Decoder Reply Drafter</div>
+                  <p className="text-slate-600 mt-1">Autoregressively drafts polite warden/admin replies (staff-only; tunes temp, top-k, top-p).</p>
+                  <code className="mt-1.5 block text-[10px] text-purple-700">POST /api/v1/m2/decoder/generate</code>
+                </div>
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs">
+                  <div className="font-bold text-emerald-950">Seq2Seq Summarizer</div>
+                  <p className="text-slate-600 mt-1">Encodes verbose complaints and decodes concise, actionable ticket titles.</p>
+                  <code className="mt-1.5 block text-[10px] text-emerald-700">POST /api/v1/m2/seq2seq/summarize</code>
+                </div>
+              </div>
               {enc && (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl bg-[#EBF4FF] border border-blue-100 p-4">

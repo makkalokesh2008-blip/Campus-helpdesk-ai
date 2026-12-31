@@ -122,6 +122,46 @@ def _synthesize_with_gemini(question: str, chunks: list[dict[str, Any]]) -> str 
         return None
 
 
+def _synthesize_with_ollama(question: str, chunks: list[dict[str, Any]]) -> str | None:
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip().rstrip("/")
+    if not base_url or os.getenv("PROVIDER_MODE", "auto").strip().lower() == "heuristic":
+        return None
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b").strip()
+    try:
+        import json
+        import urllib.request
+
+        context = "\n\n".join(f"[{c['citation']}]\n{c['text']}" for c in chunks)
+        prompt = (
+            "You are KL University Campus Helpdesk RAG assistant. Answer in 2-3 concise sentences "
+            "using ONLY the retrieved context chunks below. If the context does NOT answer the question, "
+            "reply strictly with: 'This question is outside the official campus circulars and hostel manuals.' "
+            "Always cite the circular ID or document name.\n\n"
+            f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:"
+        )
+        payload = json.dumps(
+            {
+                "model": model,
+                "prompt": prompt,
+                "stream": False,
+                "options": {"temperature": 0.1, "num_predict": 180},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base_url}/api/generate",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = str(data.get("response") or "").strip()
+        return text or None
+    except Exception as exc:
+        logger.warning("Ollama RAG synthesis fallback triggered: %s", exc)
+        return None
+
+
 def answer_rag_query(
     question: str,
     *,
@@ -157,24 +197,34 @@ def answer_rag_query(
     citations = list(dict.fromkeys(c["citation"] for c in chunks))
     answer: str | None = None
     provider = "extractive_rag"
+    mode = os.getenv("PROVIDER_MODE", "auto").strip().lower()
     if use_llm and chunks:
-        llm_ans = _synthesize_with_gemini(question, chunks[:3])
-        if llm_ans:
-            if "outside the official campus circulars" in llm_ans.lower():
-                return {
-                    "answer": llm_ans,
-                    "citations": [],
-                    "sources": [],
-                    "chunks": chunks,
-                    "retrieved_chunks": chunks,
-                    "abstained": True,
-                    "k": k,
-                    "provider": "abstention_guard",
-                    "provider_used": "abstention_guard",
-                    "chroma_endpoint": endpoint,
-                }
-            answer = llm_ans
-            provider = "gemini_rag"
+        if mode == "ollama":
+            llm_ans = _synthesize_with_ollama(question, chunks[:3])
+            if llm_ans:
+                answer, provider = llm_ans, "ollama_rag"
+        else:
+            llm_ans = _synthesize_with_gemini(question, chunks[:3])
+            if llm_ans:
+                answer, provider = llm_ans, "gemini_rag"
+            else:
+                ollama_ans = _synthesize_with_ollama(question, chunks[:3])
+                if ollama_ans:
+                    answer, provider = ollama_ans, "ollama_rag"
+
+        if answer and "outside the official campus circulars" in answer.lower():
+            return {
+                "answer": answer,
+                "citations": [],
+                "sources": [],
+                "chunks": chunks,
+                "retrieved_chunks": chunks,
+                "abstained": True,
+                "k": k,
+                "provider": "abstention_guard",
+                "provider_used": "abstention_guard",
+                "chroma_endpoint": endpoint,
+            }
 
     if not answer:
         top = chunks[0]

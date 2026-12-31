@@ -99,6 +99,11 @@ _HOSTEL_C_PATTERNS = [
 _MESS_PATTERNS = [
     r"\bcentral[\s\-_]*mess\b",
     r"\bdining[\s\-_]*hall\b",
+    r"\bdining[\s\-_]*plate\b",
+    r"\bplate[\s\-_]*counter\b",
+    r"\bfood[\s\-_]*counter\b",
+    r"\bsick[\s\-_]*tray\b",
+    r"\bdining\b",
     r"\bcanteen\b",
     r"\bmess\b",
 ]
@@ -325,8 +330,11 @@ def resolve_ticket_routing(
     """Resolve category, urgency, exact scope, assigned owner, SLA, and title under the routing law."""
     cat, dept, urg, base_title, matched = classify_domain_text(text)
     if category_override and category_override in DEPARTMENT_ROUTING:
-        # Never let weak fallback override strong mess_food or transport keywords
-        if not (cat in ("mess_food", "transport") and category_override == "general_inquiry"):
+        # Never let external LLM override strong mess_food or transport keywords to general/sanitation
+        if not (
+            (cat == "mess_food" and category_override in ("general_inquiry", "sanitation", "plumbing"))
+            or (cat == "transport" and category_override in ("general_inquiry", "network", "electrical"))
+        ):
             cat = category_override
             dept, base_title = DEPARTMENT_ROUTING[cat]
             matched = True

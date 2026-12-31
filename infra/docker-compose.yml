@@ -62,6 +62,8 @@ services:
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
       STORAGE_BACKEND: mongo
       ALLOW_SQLITE_FALLBACK: "false"
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
     volumes:
       - m1_uploads:/app/module_1/data/uploads
     extra_hosts:
@@ -123,6 +125,10 @@ services:
       CHROMA_HOST: chromadb
       CHROMA_PORT: "8000"
       CHROMA_MODE: http
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - m3_vector_db:/app/module_3/vector_db
     depends_on:
@@ -154,6 +160,8 @@ services:
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
       STORAGE_BACKEND: mongo
       ALLOW_SQLITE_FALLBACK: "false"
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

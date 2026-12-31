@@ -210,7 +210,7 @@ async def _call_ollama_json(
     image_b64: str | None = None,
     vision: bool = False,
 ) -> dict[str, Any] | None:
-    base_url = os.getenv("OLLAMA_BASE_URL", "").strip()
+    base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").strip()
     if not base_url:
         return None
     model = (
