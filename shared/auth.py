@@ -15,6 +15,7 @@ from typing import Any, Iterable, Literal
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -399,13 +400,22 @@ def register_json_error_handlers(app: FastAPI) -> None:
     async def validation_exception_handler(
         _request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        safe_errors = jsonable_encoder(
+            exc.errors(),
+            custom_encoder={Exception: lambda e: str(e)},
+        )
+        # Prefer the first clear custom validator message over generic wrapper copy
+        msg = "Request schema validation failed"
+        if safe_errors and isinstance(safe_errors[0], dict) and safe_errors[0].get("msg"):
+            raw_msg = str(safe_errors[0]["msg"])
+            msg = raw_msg.removeprefix("Value error, ").strip() or msg
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content=_error_body(
                 "VALIDATION_ERROR",
-                "Request schema validation failed",
+                msg,
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
-                exc.errors(),
+                safe_errors,
             ),
         )
 

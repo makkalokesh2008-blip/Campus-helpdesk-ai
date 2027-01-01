@@ -14,6 +14,8 @@ export type TicketStatus =
 export interface UserPublic {
   user_id: string
   email: string
+  first_name?: string
+  last_name?: string
   full_name: string
   role: UserRole
   hostel_block: string | null
@@ -300,6 +302,19 @@ export interface M4StatusResponse {
 
 export type M4ChatMode = 'chat' | 'rule_feedback' | 'complaint_check' | 'reply_coach'
 
+export interface RuleAwarenessPayload {
+  verdict: 'compliant' | 'caution' | 'violation' | 'needs_circular_check'
+  key_points: string[]
+  next_step: string
+}
+
+export interface ComplaintHintPayload {
+  suggested_category: string
+  suggested_urgency: string
+  suggested_block_hint: string
+  improved_draft: string
+}
+
 export interface M4ChatMessage {
   role: 'user' | 'assistant'
   content: string
@@ -308,6 +323,8 @@ export interface M4ChatMessage {
   latency_ms?: number | null
   suggested_category?: string | null
   suggested_block_hint?: string | null
+  rule_awareness?: RuleAwarenessPayload | null
+  complaint_hint?: ComplaintHintPayload | null
   needs_citation_warning?: boolean
 }
 
@@ -322,8 +339,10 @@ export interface M4ChatResponse {
   latency_ms: number
   suggested_category: string | null
   suggested_block_hint: string | null
+  rule_awareness?: RuleAwarenessPayload | null
+  complaint_hint?: ComplaintHintPayload | null
   grounding_note: string
-  needs_citation_warning: boolean
+  needs_citation_warning?: boolean
 }
 
 export interface M4SessionSummary {

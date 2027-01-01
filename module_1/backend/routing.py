@@ -27,11 +27,11 @@ SLA_HOURS_BY_URGENCY: dict[SeverityLevel, int] = {
 HOSTEL_BLOCKS: tuple[str, ...] = ("Hostel-A", "Hostel-B", "Hostel-C")
 
 SCOPE_HANDLER_MAP: dict[str, tuple[str, str, str]] = {
-    "Hostel-A": ("war-anitha-a", "warden.a@campus.edu", "Dr. Anitha Rao (Hostel-A Warden)"),
-    "Hostel-B": ("war-sharma-b", "warden.b@campus.edu", "Dr. R. K. Sharma (Hostel-B Warden)"),
-    "Hostel-C": ("war-karthik-c", "warden.c@campus.edu", "Dr. Karthik Nair (Hostel-C Warden)"),
-    "Central-Mess": ("war-meera-mess", "warden.mess@campus.edu", "Prof. Meera Iyer (Central Mess Warden)"),
-    "Campus-Common": ("adm-ops-01", "admin@campus.edu", "KL Campus Admin (Campus Desk)"),
+    "Hostel-A": ("war-anitha-a", "warden.a@kluniversity.in", "Dr. Anitha Rao (Hostel-A Warden)"),
+    "Hostel-B": ("war-sharma-b", "warden.b@kluniversity.in", "Dr. R. K. Sharma (Hostel-B Warden)"),
+    "Hostel-C": ("war-karthik-c", "warden.c@kluniversity.in", "Dr. Karthik Nair (Hostel-C Warden)"),
+    "Central-Mess": ("war-meera-mess", "warden.mess@kluniversity.in", "Prof. Meera Iyer (Central Mess Warden)"),
+    "Campus-Common": ("adm-ops-01", "admin@kluniversity.in", "KL Campus Admin (Campus Desk)"),
 }
 
 DEPARTMENT_ROUTING: dict[str, tuple[str, str]] = {

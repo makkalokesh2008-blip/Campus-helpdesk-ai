@@ -18,7 +18,6 @@ import {
   Trash2,
   Plus,
   Building2,
-  Lock,
 } from 'lucide-react'
 import {
   Bar,
@@ -44,9 +43,10 @@ import type {
   TicketRecord,
   UserPublic,
 } from '../types/api'
-import { AIModulesHub } from './AIModulesHub'
 import { AppShell, type NavItem } from './AppShell'
-import { OfflineAIAssistant } from './OfflineAIAssistant'
+import { CampusAssistant } from './CampusAssistant'
+import { ErrorBoundary } from './ErrorBoundary'
+import { RoutingQualityPanel, ServiceHealthPanel } from './RoutingQualityPanel'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
@@ -63,7 +63,7 @@ type AdminPage =
 export function AdminDashboard() {
   const [page, setPage] = useState<AdminPage>('dashboard')
   const [searchQuery, setSearchQuery] = useState('')
-  const [evaluatorMode, setEvaluatorMode] = useState(false)
+  const evaluatorMode = false
 
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [users, setUsers] = useState<UserPublic[]>([])
@@ -71,7 +71,7 @@ export function AdminDashboard() {
   const [tickets, setTickets] = useState<TicketRecord[]>([])
   const [circulars, setCirculars] = useState<CircularItem[]>([])
   const [auditEvents, setAuditEvents] = useState<TicketEventRecord[]>([])
-  const [diag, setDiag] = useState<AdminDiagnostics | null>(null)
+  const [, setDiag] = useState<AdminDiagnostics | null>(null)
   const [selectedTicket, setSelectedTicket] = useState<TicketRecord | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -140,7 +140,7 @@ export function AdminDashboard() {
     else errors.push('Audit events')
     if (diagR.status === 'fulfilled') setDiag(diagR.value.data)
     if (errors.length > 0) {
-      setLoadError(`Unable to load: ${errors.join(', ')}. Ensure backend services (:8000, :8001) are running.`)
+      setLoadError(`Unable to load: ${errors.join(', ')}. Please retry in a moment.`)
     }
   }, [scopeFilter, statusFilter, urgencyFilter, searchQuery])
 
@@ -149,14 +149,14 @@ export function AdminDashboard() {
   }, [refreshAll])
 
   const navItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'students', label: 'Manage Students', icon: Users },
-    { id: 'wardens', label: 'Manage Wardens', icon: ShieldCheck },
-    { id: 'complaints', label: 'Campus Desk & Complaints', icon: ClipboardList },
-    { id: 'circulars', label: 'Circulars & Bulletin', icon: BookOpen },
-    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
-    { id: 'ai', label: 'AI Modules', icon: Cpu, badge: 'M1–M4', badgeColor: 'cobalt' },
-    { id: 'settings', label: 'System Settings', icon: Settings },
+    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+    { id: 'complaints', label: 'All Requests', icon: ClipboardList },
+    { id: 'wardens', label: 'Teams & Wardens', icon: ShieldCheck },
+    { id: 'students', label: 'Students', icon: Users },
+    { id: 'circulars', label: 'Campus Rules & Library', icon: BookOpen },
+    { id: 'offline', label: 'Campus Assistant', icon: Bot, badge: 'Offline', badgeColor: 'emerald' },
+    { id: 'ai', label: 'Routing Quality', icon: Cpu },
+    { id: 'settings', label: 'Service Health', icon: Settings },
   ]
 
   const students = users.filter((u) => u.role === 'student')
@@ -230,15 +230,15 @@ export function AdminDashboard() {
   }
 
   const handleReindexRag = async () => {
-    setReindexMsg('Re-indexing ChromaDB...')
+    setReindexMsg('Syncing published circulars...')
     try {
-      const env = await module3Api.ingest(400, 60)
-      setReindexMsg(`ChromaDB synced cleanly: ${JSON.stringify(env.data)}`)
+      await module3Api.ingest(400, 60)
+      setReindexMsg('All official circulars synced cleanly and ready for Policy Q&A.')
     } catch (err) {
       setReindexMsg(
         err instanceof ApiError
           ? err.message
-          : 'Knowledge Search service (:8003) offline — run start_all_local.ps1 to re-index.',
+          : 'Circular sync service is temporarily unavailable. Please retry in a moment.',
       )
     }
   }
@@ -254,8 +254,6 @@ export function AdminDashboard() {
       onSearchChange={setSearchQuery}
       searchPlaceholder="Search anything across hostels, users, tickets..."
       scopeLabel="All Blocks"
-      evaluatorMode={evaluatorMode}
-      onToggleEvaluatorMode={() => setEvaluatorMode((v) => !v)}
     >
       {loadError && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
@@ -354,21 +352,21 @@ export function AdminDashboard() {
                   className="rounded-xl bg-[#F3EEFF] hover:bg-purple-100 p-3 text-center transition"
                 >
                   <BarChart3 className="h-5 w-5 text-purple-700 mx-auto" />
-                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">AI Modules</div>
+                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">Routing Quality</div>
                 </button>
                 <button
                   onClick={() => setPage('students')}
                   className="rounded-xl bg-[#E9F9F0] hover:bg-emerald-100 p-3 text-center transition"
                 >
                   <Users className="h-5 w-5 text-emerald-700 mx-auto" />
-                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">Manage Students</div>
+                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">Students</div>
                 </button>
                 <button
                   onClick={() => setPage('settings')}
                   className="rounded-xl bg-[#FFF4E8] hover:bg-orange-100 p-3 text-center transition"
                 >
                   <ScrollText className="h-5 w-5 text-orange-600 mx-auto" />
-                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">System Logs</div>
+                  <div className="mt-1.5 text-[11px] font-bold text-slate-800">Service Health</div>
                 </button>
               </div>
             </div>
@@ -632,7 +630,7 @@ export function AdminDashboard() {
                 required
                 value={alEmail}
                 onChange={(e) => setAlEmail(e.target.value)}
-                placeholder="student@campus.edu"
+                placeholder="name@kluniversity.in"
                 className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
               />
               <input
@@ -955,16 +953,16 @@ export function AdminDashboard() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">Circulars & Campus Bulletin</h1>
+              <h1 className="text-2xl font-bold text-slate-900">Campus Rules &amp; Library</h1>
               <p className="text-sm text-slate-500">
-                Publish hostel policies stored in MongoDB and re-index ChromaDB for grounded Q&amp;A.
+                Publish official hostel circulars and sync them for instant Policy Q&amp;A lookup.
               </p>
             </div>
             <button
               onClick={handleReindexRag}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2B5B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163B7A]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F2A56] cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" /> Re-index Knowledge Base (ChromaDB)
+              <RefreshCw className="h-3.5 w-3.5" /> Sync Circulars
             </button>
           </div>
 
@@ -1073,108 +1071,67 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* OFFLINE AI BOT (M4 — 100% Local Ollama + Routing Lab) */}
+      {/* CAMPUS ASSISTANT (Private Offline Workspace) */}
       {page === 'offline' && (
-        <OfflineAIAssistant onOpenAskRag={() => setPage('ai')} />
+        <ErrorBoundary sectionName="Campus Assistant" onGoHome={() => setPage('dashboard')}>
+          <CampusAssistant onOpenPolicyQa={() => setPage('circulars')} />
+        </ErrorBoundary>
       )}
 
-      {/* AI MODULES (Admin only!) */}
-      {page === 'ai' && <AIModulesHub />}
+      {/* ROUTING QUALITY */}
+      {page === 'ai' && (
+        <ErrorBoundary sectionName="Routing Quality" onGoHome={() => setPage('dashboard')}>
+          <RoutingQualityPanel />
+        </ErrorBoundary>
+      )}
 
-      {/* SYSTEM SETTINGS & AUDIT LOGS */}
+      {/* SERVICE HEALTH */}
       {page === 'settings' && (
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">System Settings & Audit Logs</h1>
-            <p className="text-sm text-slate-500">
-              Security architecture, live database & LLM health, and immutable ticket event history.
-            </p>
-          </div>
+        <ErrorBoundary sectionName="Service Health" onGoHome={() => setPage('dashboard')}>
+          <div className="space-y-6">
+            <ServiceHealthPanel />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 text-xs">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Lock className="h-4 w-4 text-[#0F2B5B]" /> Security Posture
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Password Hashing</span>
-                <span className="font-semibold text-slate-800">Argon2id + bcrypt verifier</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">JWT Access / Refresh</span>
-                <span className="font-semibold text-slate-800">HS256 · 15m access / 7d rotated</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500">Warden Isolation</span>
-                <span className="font-semibold text-emerald-700">Strict Server-Side 403 Scope</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-slate-500">Public Registration</span>
-                <span className="font-semibold text-slate-800">Student-only (403 on escalation)</span>
-              </div>
+            <div className="rounded-2xl border border-[#E6EAF0] bg-white p-5 card-shadow overflow-x-auto">
+              <h2 className="text-sm font-bold text-[#0B1F3A] mb-3">
+                Recent Activity History ({auditEvents.length})
+              </h2>
+              {auditEvents.length === 0 ? (
+                <p className="text-xs text-slate-500 py-6 text-center">No recent activity yet.</p>
+              ) : (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-left text-slate-400">
+                      <th className="py-2 pr-3">Time</th>
+                      <th className="py-2 pr-3">Request</th>
+                      <th className="py-2 pr-3">Role</th>
+                      <th className="py-2 pr-3">Action</th>
+                      <th className="py-2">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {auditEvents.map((ev) => (
+                      <tr key={ev.event_id}>
+                        <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
+                          {new Date(ev.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                        </td>
+                        <td className="py-2 pr-3 font-mono font-semibold text-[#0B1F3A]">#{ev.ticket_id}</td>
+                        <td className="py-2 pr-3 capitalize">{ev.actor_role}</td>
+                        <td className="py-2 pr-3 font-medium capitalize">{String(ev.event_type || '').replace(/_/g, ' ')}</td>
+                        <td className="py-2 text-[11px] text-slate-600 max-w-md truncate">
+                          {typeof ev.details?.assigned_scope === 'string'
+                            ? ev.details.assigned_scope
+                            : typeof ev.details?.reason === 'string'
+                              ? ev.details.reason
+                              : 'Updated'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
-
-            {diag && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5 text-xs">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <AlertCircle className="h-4 w-4 text-blue-600" /> Provider Snapshot
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Storage Backend</span>
-                  <span className="font-bold uppercase text-emerald-700">{diag.storage_backend}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Gemini Model</span>
-                  <span className="font-mono text-slate-800">{diag.gemini.model}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Ollama Local</span>
-                  <span className="font-semibold text-slate-800">
-                    {diag.ollama.online ? `Online (${diag.ollama.models.join(', ')})` : 'Offline'}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-slate-500">Last Gemini Error</span>
-                  <span className="text-rose-600 truncate max-w-[220px]">
-                    {diag.gemini.last_error || 'None'}
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
-            <h2 className="text-sm font-bold text-slate-900 mb-3">
-              Recent Audit Events ({auditEvents.length})
-            </h2>
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 text-left text-slate-400">
-                  <th className="py-2 pr-3">Timestamp</th>
-                  <th className="py-2 pr-3">Ticket ID</th>
-                  <th className="py-2 pr-3">Actor Role</th>
-                  <th className="py-2 pr-3">Event Type</th>
-                  <th className="py-2">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {auditEvents.map((ev) => (
-                  <tr key={ev.event_id}>
-                    <td className="py-2 pr-3 text-slate-500 whitespace-nowrap">
-                      {new Date(ev.timestamp).toLocaleString()}
-                    </td>
-                    <td className="py-2 pr-3 font-mono font-semibold text-[#0F2B5B]">{ev.ticket_id}</td>
-                    <td className="py-2 pr-3 capitalize">{ev.actor_role}</td>
-                    <td className="py-2 pr-3 font-semibold">{ev.event_type}</td>
-                    <td className="py-2 font-mono text-[11px] text-slate-600 max-w-md truncate">
-                      {JSON.stringify(ev.details)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        </ErrorBoundary>
       )}
 
       <TicketDrawer

@@ -38,6 +38,8 @@ services:
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
       STORAGE_BACKEND: mongo
       ALLOW_SQLITE_FALLBACK: "false"
+      SEED_DEMO_USERS: "false"
+      ADMIN_SEED_EMAIL: ${ADMIN_SEED_EMAIL:-admin@kluniversity.in}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -62,6 +64,7 @@ services:
       MONGODB_DB_NAME: ${MONGODB_DB_NAME:-campus_helpdesk}
       STORAGE_BACKEND: mongo
       ALLOW_SQLITE_FALLBACK: "false"
+      SEED_DEMO_TICKETS: "false"
       OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b}
     volumes:
@@ -187,7 +190,7 @@ services:
         VITE_MODULE2_API_URL: ""
         VITE_MODULE3_API_URL: ""
         VITE_MODULE4_API_URL: ""
-        VITE_SHOW_DEMO_HINTS: ${VITE_SHOW_DEMO_HINTS:-true}
+        VITE_SHOW_DEMO_HINTS: "false"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null || exit 1"]

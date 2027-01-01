@@ -15,9 +15,10 @@ interface AuthContextValue {
   registerStudent: (payload: {
     email: string
     password: string
-    full_name: string
+    first_name: string
+    last_name: string
     hostel_block: 'Hostel-A' | 'Hostel-B' | 'Hostel-C'
-    roll_number?: string
+    roll_number: string
     room_number?: string
   }) => Promise<void>
   forceRefresh: () => Promise<boolean>
@@ -69,9 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const registerStudent = async (payload: {
     email: string
     password: string
-    full_name: string
+    first_name: string
+    last_name: string
     hostel_block: 'Hostel-A' | 'Hostel-B' | 'Hostel-C'
-    roll_number?: string
+    roll_number: string
     room_number?: string
   }) => {
     const next = await authApi.registerStudent(payload)

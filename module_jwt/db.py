@@ -31,13 +31,21 @@ _cached_backend: StorageBackend | None = None
 _cached_uri: str | None = None
 _seeded_once: bool = False
 
-# Legacy prototype seed emails replaced by the canonical KL University 1-Admin / 4-Warden / 3-Role roster
+# Legacy prototype seed emails replaced by the canonical KL University @kluniversity.in roster
 _LEGACY_SEED_EMAILS = (
     "warden@campus.edu",
     "operator@campus.edu",
     "student@campus.edu",
     "student2@campus.edu",
     "neo@campus.edu",
+    "admin@campus.edu",
+    "warden.a@campus.edu",
+    "warden.b@campus.edu",
+    "warden.c@campus.edu",
+    "warden.mess@campus.edu",
+    "lokesh@campus.edu",
+    "student.a@campus.edu",
+    "student.c@campus.edu",
 )
 
 
@@ -138,16 +146,27 @@ def _load_allowlist_fixture() -> list[dict[str, Any]]:
     return json.loads(ALLOWLIST_FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
+def _split_name(full_name: str) -> tuple[str, str]:
+    parts = [p for p in (full_name or "").strip().split() if p]
+    if not parts:
+        return "", ""
+    if len(parts) == 1:
+        return parts[0], ""
+    return parts[0], " ".join(parts[1:])
+
+
 def _seed_records() -> list[dict[str, Any]]:
-    admin_email = os.getenv("ADMIN_SEED_EMAIL", "admin@campus.edu").strip().lower()
+    raw_admin_email = os.getenv("ADMIN_SEED_EMAIL", "admin@kluniversity.in").strip().lower()
+    admin_email = raw_admin_email if raw_admin_email.endswith("@kluniversity.in") else "admin@kluniversity.in"
     admin_pw = os.getenv("ADMIN_SEED_PASSWORD", "CampusAdmin!2026")
     warden_pw = os.getenv("WARDEN_SEED_PASSWORD", "CampusWarden!2026")
-    demo_pw = os.getenv("DEMO_USER_PASSWORD", "CampusDemo!2026")
 
     records: list[dict[str, Any]] = [
         {
             "user_id": "adm-ops-01",
             "email": admin_email,
+            "first_name": "Campus",
+            "last_name": "Admin",
             "full_name": "KL Campus Admin",
             "role": "admin",
             "hostel_block": "All",
@@ -158,7 +177,9 @@ def _seed_records() -> list[dict[str, Any]]:
         },
         {
             "user_id": "war-anitha-a",
-            "email": "warden.a@campus.edu",
+            "email": "warden.a@kluniversity.in",
+            "first_name": "Anitha",
+            "last_name": "Rao",
             "full_name": "Dr. Anitha Rao",
             "role": "warden",
             "hostel_block": "Hostel-A",
@@ -169,7 +190,9 @@ def _seed_records() -> list[dict[str, Any]]:
         },
         {
             "user_id": "war-sharma-b",
-            "email": "warden.b@campus.edu",
+            "email": "warden.b@kluniversity.in",
+            "first_name": "R. K.",
+            "last_name": "Sharma",
             "full_name": "Dr. R. K. Sharma",
             "role": "warden",
             "hostel_block": "Hostel-B",
@@ -180,7 +203,9 @@ def _seed_records() -> list[dict[str, Any]]:
         },
         {
             "user_id": "war-karthik-c",
-            "email": "warden.c@campus.edu",
+            "email": "warden.c@kluniversity.in",
+            "first_name": "Karthik",
+            "last_name": "Nair",
             "full_name": "Dr. Karthik Nair",
             "role": "warden",
             "hostel_block": "Hostel-C",
@@ -191,7 +216,9 @@ def _seed_records() -> list[dict[str, Any]]:
         },
         {
             "user_id": "war-meera-mess",
-            "email": "warden.mess@campus.edu",
+            "email": "warden.mess@kluniversity.in",
+            "first_name": "Meera",
+            "last_name": "Iyer",
             "full_name": "Prof. Meera Iyer",
             "role": "warden",
             "hostel_block": "Central-Mess",
@@ -201,45 +228,6 @@ def _seed_records() -> list[dict[str, Any]]:
             "password": warden_pw,
         },
     ]
-
-    if os.getenv("SEED_DEMO_USERS", "true").lower() in ("1", "true", "yes"):
-        records.extend(
-            [
-                {
-                    "user_id": "stu-lokesh-01",
-                    "email": "lokesh@campus.edu",
-                    "full_name": "Lokesh Makka",
-                    "role": "student",
-                    "hostel_block": "Hostel-A",
-                    "assigned_scope": "Hostel-A",
-                    "roll_number": "2500030720",
-                    "room_number": "214",
-                    "password": demo_pw,
-                },
-                {
-                    "user_id": "stu-ananya-a",
-                    "email": "student.a@campus.edu",
-                    "full_name": "Ananya Rao",
-                    "role": "student",
-                    "hostel_block": "Hostel-A",
-                    "assigned_scope": "Hostel-A",
-                    "roll_number": "2500030118",
-                    "room_number": "108",
-                    "password": demo_pw,
-                },
-                {
-                    "user_id": "stu-rohan-c",
-                    "email": "student.c@campus.edu",
-                    "full_name": "Rohan Kulkarni",
-                    "role": "student",
-                    "hostel_block": "Hostel-C",
-                    "assigned_scope": "Hostel-C",
-                    "roll_number": "2500030309",
-                    "room_number": "305",
-                    "password": demo_pw,
-                },
-            ]
-        )
     return records
 
 
@@ -263,44 +251,61 @@ def ensure_seed_users(*, force_password_reset: bool | None = None) -> tuple[Stor
 
         users.create_index([("email", ASCENDING)], unique=True)
         users.create_index([("user_id", ASCENDING)], unique=True)
+        # Drop any legacy sparse index on roll_number before creating partial unique string index
+        try:
+            users.drop_index("roll_number_1")
+        except Exception:
+            pass
+        users.update_many({"roll_number": None}, {"$unset": {"roll_number": ""}})
+        users.create_index(
+            [("roll_number", ASCENDING)],
+            unique=True,
+            partialFilterExpression={"roll_number": {"$type": "string"}},
+        )
         tokens.create_index([("jti", ASCENDING)], unique=True)
         tokens.create_index([("user_id", ASCENDING)])
         allowlist.create_index([("email", ASCENDING)], unique=True)
 
-        # Retire any legacy operator/warden accounts strictly
+        # Retire any legacy operator/warden/@campus.edu accounts strictly
         users.delete_many({"$or": [{"email": {"$in": list(_LEGACY_SEED_EMAILS)}}, {"role": "operator"}]})
 
         for rec in seeds:
-            existing = users.find_one({"email": rec["email"]})
+            existing = users.find_one({"$or": [{"email": rec["email"]}, {"user_id": rec["user_id"]}]})
             if existing is None:
-                users.insert_one(
-                    {
-                        "user_id": rec["user_id"],
-                        "email": rec["email"],
-                        "full_name": rec["full_name"],
-                        "role": rec["role"],
-                        "hostel_block": rec["hostel_block"],
-                        "assigned_scope": rec["assigned_scope"],
-                        "roll_number": rec["roll_number"],
-                        "room_number": rec["room_number"],
-                        "password_hash": hash_password(rec["password"]),
-                        "is_active": True,
-                        "created_at": now,
-                    }
-                )
-            elif reset_pw or not existing.get("assigned_scope"):
-                update_doc: dict[str, Any] = {
+                doc = {
+                    "user_id": rec["user_id"],
+                    "email": rec["email"],
+                    "first_name": rec.get("first_name", ""),
+                    "last_name": rec.get("last_name", ""),
                     "full_name": rec["full_name"],
                     "role": rec["role"],
                     "hostel_block": rec["hostel_block"],
                     "assigned_scope": rec["assigned_scope"],
-                    "roll_number": rec["roll_number"],
+                    "room_number": rec["room_number"],
+                    "password_hash": hash_password(rec["password"]),
+                    "is_active": True,
+                    "created_at": now,
+                }
+                if rec.get("roll_number"):
+                    doc["roll_number"] = rec["roll_number"]
+                users.insert_one(doc)
+            elif reset_pw or not existing.get("assigned_scope") or existing.get("email") != rec["email"]:
+                update_doc: dict[str, Any] = {
+                    "email": rec["email"],
+                    "first_name": rec.get("first_name", ""),
+                    "last_name": rec.get("last_name", ""),
+                    "full_name": rec["full_name"],
+                    "role": rec["role"],
+                    "hostel_block": rec["hostel_block"],
+                    "assigned_scope": rec["assigned_scope"],
                     "room_number": rec["room_number"],
                     "is_active": True,
                 }
+                if rec.get("roll_number"):
+                    update_doc["roll_number"] = rec["roll_number"]
                 if reset_pw:
                     update_doc["password_hash"] = hash_password(rec["password"])
-                users.update_one({"email": rec["email"]}, {"$set": update_doc})
+                users.update_one({"user_id": existing["user_id"]}, {"$set": update_doc})
 
         if allowlist.count_documents({}) == 0:
             for entry in allowlist_seeds:
@@ -340,7 +345,7 @@ def ensure_seed_users(*, force_password_reset: bool | None = None) -> tuple[Stor
         )
         # Ensure new columns exist & retire 'operator' from role CHECK constraint if opening older DB
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
-        for col_name in ("assigned_scope", "roll_number", "room_number"):
+        for col_name in ("first_name", "last_name", "assigned_scope", "roll_number", "room_number"):
             if col_name not in cols:
                 conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} TEXT")
 
@@ -501,6 +506,11 @@ def _normalize_user(doc: dict[str, Any] | sqlite3.Row | None) -> dict[str, Any] 
     d["is_active"] = bool(d.get("is_active", True))
     if not d.get("assigned_scope"):
         d["assigned_scope"] = d.get("hostel_block")
+    if not d.get("first_name"):
+        fn, ln = _split_name(str(d.get("full_name", "")))
+        d["first_name"] = fn
+        d.setdefault("last_name", ln)
+    d.setdefault("last_name", "")
     return d
 
 
@@ -511,6 +521,17 @@ def get_user_by_email(email: str) -> dict[str, Any] | None:
         return _normalize_user(get_mongo_db()["users"].find_one({"email": clean}))
     with _sqlite_conn() as conn:
         return _normalize_user(conn.execute("SELECT * FROM users WHERE email = ?", (clean,)).fetchone())
+
+
+def get_user_by_roll_number(roll_number: str) -> dict[str, Any] | None:
+    backend, _ = init_auth_db()
+    clean = roll_number.strip().upper()
+    if not clean:
+        return None
+    if backend == "mongodb":
+        return _normalize_user(get_mongo_db()["users"].find_one({"roll_number": clean}))
+    with _sqlite_conn() as conn:
+        return _normalize_user(conn.execute("SELECT * FROM users WHERE UPPER(roll_number) = ?", (clean,)).fetchone())
 
 
 def get_user_by_id(user_id: str) -> dict[str, Any] | None:
@@ -529,7 +550,7 @@ def list_all_users() -> list[dict[str, Any]]:
     with _sqlite_conn() as conn:
         rows = conn.execute(
             """
-            SELECT user_id, email, full_name, role, hostel_block, assigned_scope,
+            SELECT user_id, email, first_name, last_name, full_name, role, hostel_block, assigned_scope,
                    roll_number, room_number, is_active, created_at
             FROM users ORDER BY created_at DESC
             """
@@ -544,6 +565,8 @@ def create_user(
     role: UserRole,
     hostel_block: str | None,
     password: str,
+    first_name: str | None = None,
+    last_name: str | None = None,
     assigned_scope: str | None = None,
     roll_number: str | None = None,
     room_number: str | None = None,
@@ -553,35 +576,45 @@ def create_user(
     prefix = {"student": "stu", "warden": "war", "admin": "adm"}[role]
     user_id = f"{prefix}-{uuid.uuid4().hex[:8]}"
     scope = assigned_scope or hostel_block
+    fn, ln = (first_name, last_name) if first_name is not None else _split_name(full_name)
+    combined_name = f"{(fn or '').strip()} {(ln or '').strip()}".strip() or full_name.strip()
+    norm_roll = roll_number.strip().upper() if roll_number and roll_number.strip() else None
     doc = {
         "user_id": user_id,
         "email": email.strip().lower(),
-        "full_name": full_name.strip(),
+        "first_name": (fn or "").strip(),
+        "last_name": (ln or "").strip(),
+        "full_name": combined_name,
         "role": role,
         "hostel_block": hostel_block,
         "assigned_scope": scope,
-        "roll_number": roll_number,
-        "room_number": room_number,
+        "roll_number": norm_roll,
+        "room_number": room_number.strip() if room_number and room_number.strip() else None,
         "password_hash": hash_password(password),
         "is_active": True,
         "created_at": now,
     }
 
     if backend == "mongodb":
-        get_mongo_db()["users"].insert_one(dict(doc))
+        insert_doc = dict(doc)
+        if not insert_doc.get("roll_number"):
+            insert_doc.pop("roll_number", None)
+        get_mongo_db()["users"].insert_one(insert_doc)
         return _normalize_user(doc)  # type: ignore[return-value]
 
     with _sqlite_conn() as conn:
         conn.execute(
             """
             INSERT INTO users (
-                user_id, email, full_name, role, hostel_block, assigned_scope,
+                user_id, email, first_name, last_name, full_name, role, hostel_block, assigned_scope,
                 roll_number, room_number, password_hash, is_active, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
             """,
             (
                 doc["user_id"],
                 doc["email"],
+                doc["first_name"],
+                doc["last_name"],
                 doc["full_name"],
                 doc["role"],
                 doc["hostel_block"],

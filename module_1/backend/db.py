@@ -435,7 +435,8 @@ def init_m1_db() -> StorageBackend:
         for doc in circular_seeds:
             circulars.update_one({"id": doc["id"]}, {"$setOnInsert": doc}, upsert=True)
 
-        if tickets.count_documents({}) == 0:
+        seed_demo_tickets = os.getenv("SEED_DEMO_TICKETS", "false").lower() in ("1", "true", "yes")
+        if seed_demo_tickets and tickets.count_documents({}) == 0:
             for item in seed_tickets:
                 tickets.insert_one(dict(item))
                 events.insert_one(
@@ -649,9 +650,10 @@ def init_m1_db() -> StorageBackend:
         conn.execute(f"DELETE FROM tickets WHERE ticket_id IN ({placeholders_t})", _LEGACY_TICKET_IDS)
         conn.execute(f"DELETE FROM ticket_events WHERE ticket_id IN ({placeholders_t})", _LEGACY_TICKET_IDS)
 
+        seed_demo_tickets_sq = os.getenv("SEED_DEMO_TICKETS", "false").lower() in ("1", "true", "yes")
         cnt_t = conn.execute("SELECT COUNT(*) AS cnt FROM tickets").fetchone()
         has_new_seed = conn.execute("SELECT COUNT(*) AS cnt FROM tickets WHERE ticket_id = 'TKT-1024'").fetchone()
-        if (cnt_t and int(cnt_t["cnt"]) == 0) or (has_new_seed and int(has_new_seed["cnt"]) == 0):
+        if seed_demo_tickets_sq and ((cnt_t and int(cnt_t["cnt"]) == 0) or (has_new_seed and int(has_new_seed["cnt"]) == 0)):
             for item in seed_tickets:
                 conn.execute(
                     """

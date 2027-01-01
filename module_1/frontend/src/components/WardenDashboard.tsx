@@ -20,7 +20,8 @@ import { ApiError, authApi, module1Api, module3Api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import type { CircularItem, DashboardSummary, M3QueryResponse, TicketRecord } from '../types/api'
 import { AppShell, type NavItem } from './AppShell'
-import { OfflineAIAssistant } from './OfflineAIAssistant'
+import { CampusAssistant } from './CampusAssistant'
+import { ErrorBoundary } from './ErrorBoundary'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
@@ -89,11 +90,11 @@ export function WardenDashboard() {
   }, [refreshData])
 
   const navItems: NavItem[] = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'complaints', label: isMess ? 'Mess Complaints' : 'My Complaints', icon: ClipboardList },
-    { id: 'management', label: isMess ? 'Mess Management' : 'Hostel Management', icon: Building2 },
-    { id: 'policy', label: 'Policy Assistant', icon: BookOpen, badge: 'M3 · RAG', badgeColor: 'cobalt' },
-    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
+    { id: 'dashboard', label: 'My Queue', icon: LayoutDashboard },
+    { id: 'complaints', label: isMess ? 'Mess Complaints' : 'All Assigned', icon: ClipboardList },
+    { id: 'management', label: isMess ? 'Mess Info' : 'Hostel Info', icon: Building2 },
+    { id: 'policy', label: 'Policy Q&A', icon: BookOpen, badge: 'Circulars', badgeColor: 'cobalt' },
+    { id: 'offline', label: 'Campus Assistant', icon: Bot, badge: 'Offline', badgeColor: 'emerald' },
     { id: 'settings', label: 'Settings', icon: Settings },
   ]
 
@@ -588,64 +589,64 @@ export function WardenDashboard() {
         </div>
       )}
 
-      {/* ----------------------------------------------------------------- */}
-      {/* POLICY ASSISTANT (ChromaDB RAG)                                   */}
-      {/* ----------------------------------------------------------------- */}
+      {/* POLICY Q&A                                                        */}
       {page === 'policy' && (
-        <div className="max-w-3xl rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-6 space-y-4">
-          <h2 className="font-display text-xl font-bold text-[#0F2B5B]">
-            Warden Policy &amp; SLA Assistant
-          </h2>
-          <form onSubmit={handlePolicyLookup} className="flex gap-2">
-            <input
-              type="text"
-              value={ragQ}
-              onChange={(e) => setRagQ(e.target.value)}
-              placeholder="Check SLA hours, mess rebate eligibility, late gate pass rules..."
-              className="flex-1 rounded-xl border border-[#DCE4F0] bg-[#FAFBFD] px-3.5 py-2 text-xs"
-            />
-            <button
-              type="submit"
-              disabled={ragBusy}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2B5B] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-            >
-              <Send className="h-3.5 w-3.5" />
-              {ragBusy ? 'Checking...' : 'Lookup'}
-            </button>
-          </form>
-          {ragRes && (
-            <div className="rounded-xl bg-[#FAFBFD] border border-slate-200 p-4 space-y-2 text-xs">
-              <p className="text-slate-800 leading-relaxed">{ragRes.answer}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {ragRes.citations.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-semibold text-[#0F2B5B]"
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
-              {ragRes.chunks.length > 0 && (
-                <details open className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5">
-                  <summary className="cursor-pointer font-semibold text-[#0F2B5B] text-[11px]">
-                    Sources &amp; Retrieved Passages ({ragRes.chunks.length} chunks)
-                  </summary>
-                  <div className="mt-2 space-y-1.5">
-                    {ragRes.chunks.map((ch) => (
-                      <div key={ch.chunk_id} className="rounded bg-[#F8FAFC] p-2 border border-slate-100">
-                        <div className="font-semibold text-[#0F2B5B] text-[10px]">
-                          {ch.citation} · score {ch.score.toFixed(3)}
+        <ErrorBoundary sectionName="Policy Q&A" onGoHome={() => setPage('dashboard')}>
+          <div className="max-w-3xl rounded-2xl bg-white border border-[#E6EAF0] card-shadow p-6 space-y-4">
+            <h2 className="font-display text-2xl font-normal text-[#0B1F3A]">
+              Policy &amp; Guidelines Lookup
+            </h2>
+            <form onSubmit={handlePolicyLookup} className="flex gap-2">
+              <input
+                type="text"
+                value={ragQ}
+                onChange={(e) => setRagQ(e.target.value)}
+                placeholder="Check response targets, mess rebate rules, late gate passes..."
+                className="flex-1 rounded-xl border border-[#DCE2EC] bg-[#FAFBFD] px-3.5 py-2 text-xs"
+              />
+              <button
+                type="submit"
+                disabled={ragBusy}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {ragBusy ? 'Checking...' : 'Lookup'}
+              </button>
+            </form>
+            {ragRes && (
+              <div className="rounded-xl bg-[#FAFBFD] border border-slate-200 p-4 space-y-2 text-xs">
+                <p className="text-slate-800 leading-relaxed">{ragRes.answer}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ragRes.citations.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10px] font-semibold text-[#0B1F3A]"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+                {ragRes.chunks.length > 0 && (
+                  <details open className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5">
+                    <summary className="cursor-pointer font-semibold text-[#0B1F3A] text-[11px]">
+                      Referenced Official Sources ({ragRes.chunks.length})
+                    </summary>
+                    <div className="mt-2 space-y-1.5">
+                      {ragRes.chunks.map((ch) => (
+                        <div key={ch.chunk_id} className="rounded bg-[#F8FAFC] p-2 border border-slate-100">
+                          <div className="font-semibold text-[#0B1F3A] text-[10px]">
+                            {ch.citation} · {Math.round(Math.min(1, Math.max(0, ch.score)) * 100)}% match
+                          </div>
+                          <p className="mt-0.5 text-slate-600 text-[11px]">{ch.text}</p>
                         </div>
-                        <p className="mt-0.5 text-slate-600 text-[11px]">{ch.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </div>
-          )}
-        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+            )}
+          </div>
+        </ErrorBoundary>
       )}
 
       {/* ----------------------------------------------------------------- */}
@@ -715,7 +716,9 @@ export function WardenDashboard() {
       )}
 
       {page === 'offline' && (
-        <OfflineAIAssistant onOpenAskRag={() => setPage('policy')} />
+        <ErrorBoundary sectionName="Campus Assistant" onGoHome={() => setPage('dashboard')}>
+          <CampusAssistant onOpenPolicyQa={() => setPage('policy')} />
+        </ErrorBoundary>
       )}
 
       <TicketDrawer

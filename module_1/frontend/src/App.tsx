@@ -1,5 +1,6 @@
 import { AuthScreen } from './components/AuthScreen'
 import { AdminDashboard } from './components/AdminDashboard'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { StudentPortal } from './components/StudentPortal'
 import { WardenDashboard } from './components/WardenDashboard'
 import { useAuth } from './context/AuthContext'
@@ -8,17 +9,33 @@ export function App() {
   const { session } = useAuth()
 
   if (!session) {
-    return <AuthScreen />
+    return (
+      <ErrorBoundary sectionName="Sign In">
+        <AuthScreen />
+      </ErrorBoundary>
+    )
   }
 
   switch (session.user.role) {
     case 'admin':
-      return <AdminDashboard />
+      return (
+        <ErrorBoundary sectionName="Admin Workspace">
+          <AdminDashboard />
+        </ErrorBoundary>
+      )
     case 'warden':
-      return <WardenDashboard />
+      return (
+        <ErrorBoundary sectionName="Warden Workspace">
+          <WardenDashboard />
+        </ErrorBoundary>
+      )
     case 'student':
     default:
-      return <StudentPortal />
+      return (
+        <ErrorBoundary sectionName="Student Portal">
+          <StudentPortal />
+        </ErrorBoundary>
+      )
   }
 }
 

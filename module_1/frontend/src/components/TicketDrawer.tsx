@@ -26,17 +26,18 @@ interface TicketDrawerProps {
 }
 
 const TONE_PRESETS = {
-  Professional: { temperature: 0.35, top_k: 10, top_p: 0.75 },
-  Empathetic: { temperature: 0.75, top_k: 20, top_p: 0.9 },
-  Urgent: { temperature: 0.25, top_k: 8, top_p: 0.65 },
+  Formal: { temperature: 0.35, top_k: 10, top_p: 0.75 },
+  Balanced: { temperature: 0.55, top_k: 15, top_p: 0.85 },
+  Warm: { temperature: 0.75, top_k: 20, top_p: 0.9 },
 } as const
 
 export function TicketDrawer({
   ticket,
   onClose,
   onUpdated,
-  evaluatorMode = false,
+      evaluatorMode = false,
 }: TicketDrawerProps) {
+  void evaluatorMode
   const { session } = useAuth()
   const [events, setEvents] = useState<TicketEventRecord[]>([])
   const [comment, setComment] = useState('')
@@ -49,7 +50,7 @@ export function TicketDrawer({
   const [urgency, setUrgency] = useState<SeverityLevel>('medium')
   const [technician, setTechnician] = useState('')
   const [resolutionNote, setResolutionNote] = useState('')
-  const [tone, setTone] = useState<keyof typeof TONE_PRESETS>('Professional')
+  const [tone, setTone] = useState<keyof typeof TONE_PRESETS>('Formal')
   const [transferScope, setTransferScope] = useState<
     'Hostel-A' | 'Hostel-B' | 'Hostel-C' | 'Central-Mess' | 'Campus-Common'
   >('Hostel-A')
@@ -569,9 +570,9 @@ export function TicketDrawer({
                       onChange={(e) => setTone(e.target.value as keyof typeof TONE_PRESETS)}
                       className="rounded-lg border border-blue-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-[#0F2B5B]"
                     >
-                      <option value="Professional">Professional</option>
-                      <option value="Empathetic">Empathetic</option>
-                      <option value="Urgent">Urgent</option>
+                      <option value="Formal">Formal</option>
+                      <option value="Balanced">Balanced</option>
+                      <option value="Warm">Warm</option>
                     </select>
                     <button
                       type="button"
@@ -580,7 +581,7 @@ export function TicketDrawer({
                       className="inline-flex items-center gap-1 rounded-lg bg-white border border-blue-200 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 hover:bg-blue-50 cursor-pointer"
                     >
                       <Sparkles className="h-3 w-3" />
-                      {aiBusy ? 'Drafting...' : 'Draft Reply with AI'}
+                      {aiBusy ? 'Drafting...' : 'Suggested Reply'}
                     </button>
                   </div>
                 </div>
@@ -705,16 +706,6 @@ export function TicketDrawer({
             </form>
           </div>
 
-          {evaluatorMode && (
-            <details className="rounded-xl border border-slate-200 bg-slate-950 text-slate-200 p-3 text-[11px]">
-              <summary className="cursor-pointer font-mono text-amber-300">
-                Evaluator Raw Ticket JSON
-              </summary>
-              <pre className="mt-2 overflow-auto font-mono text-[10px]">
-                {JSON.stringify(ticket, null, 2)}
-              </pre>
-            </details>
-          )}
         </div>
       </div>
     </div>

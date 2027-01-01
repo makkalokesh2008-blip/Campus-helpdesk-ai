@@ -38,8 +38,11 @@ import type {
   VideoRulesResponse,
 } from '../types/api'
 import { AppShell, type NavItem } from './AppShell'
+import { CampusAssistant } from './CampusAssistant'
+import { CampusHandbook } from './CampusHandbook'
+import { ErrorBoundary } from './ErrorBoundary'
 import { KLCampusBackdrop } from './KLUniversityHero'
-import { OfflineAIAssistant } from './OfflineAIAssistant'
+import { AnimatedCheckmark, AnimatedCounter, AudioWaveform } from '../lib/motion'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
@@ -116,8 +119,7 @@ export function StudentPortal() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
 
-  // Campus Rules Orientation Quiz (separated cleanly from complaint reporting!)
-  const [rulesSearch, setRulesSearch] = useState('')
+  // Campus Rules Orientation Briefing (optional)
   const [quizVideo, setQuizVideo] = useState<File | null>(null)
   const [quizBusy, setQuizBusy] = useState(false)
   const [quizData, setQuizData] = useState<VideoRulesResponse | null>(null)
@@ -193,12 +195,13 @@ export function StudentPortal() {
     return () => window.clearTimeout(id)
   }, [reportMode, textComplaint, locationScope])
 
+  const openCount = (summary?.kpis?.open_requests ?? 0) + (summary?.kpis?.in_progress ?? 0)
   const navItems: NavItem[] = [
     { id: 'overview', label: 'Overview', icon: Home },
-    { id: 'ask', label: 'Ask a Question', icon: MessageCircleQuestion, badge: 'M3 · RAG', badgeColor: 'cobalt' },
-    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
     { id: 'report', label: 'Report a Problem', icon: Camera },
-    { id: 'tickets', label: 'My Tickets', icon: Ticket },
+    { id: 'ask', label: 'Policy Q&A', icon: MessageCircleQuestion, badge: 'Circulars', badgeColor: 'cobalt' },
+    { id: 'offline', label: 'Campus Assistant', icon: Bot, badge: 'Offline', badgeColor: 'emerald' },
+    { id: 'tickets', label: 'My Requests', icon: Ticket, badge: openCount > 0 ? String(openCount) : undefined, badgeColor: 'count' },
     { id: 'rules', label: 'Campus Rules', icon: BookOpen },
   ]
   const footerItems: NavItem[] = [{ id: 'support', label: 'Help & Support', icon: LifeBuoy }]
@@ -224,7 +227,6 @@ export function StudentPortal() {
       setAskRes(env.data)
     } catch {
       try {
-        // Graceful fallback to Module 1 circular lookup if M3 (:8003) is offline
         const m1Env = await module1Api.askText(q)
         setAskRes({
           answer: m1Env.data.answer,
@@ -233,7 +235,7 @@ export function StudentPortal() {
           abstained: false,
           k: 1,
           provider: m1Env.providerMode,
-          chroma_endpoint: 'circular_fallback',
+          chroma_endpoint: 'circular_lookup',
         })
       } catch (err) {
         setAskError(err instanceof ApiError ? err.message : 'Unable to answer policy question right now.')
@@ -581,7 +583,7 @@ export function StudentPortal() {
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-[#14223B] tabular-nums">
-                      {String(kpis?.open_requests ?? 0).padStart(2, '0')}
+                      <AnimatedCounter value={kpis?.open_requests ?? 0} />
                     </div>
                     <div className="text-xs font-medium text-slate-600">Open requests</div>
                   </div>
@@ -593,7 +595,7 @@ export function StudentPortal() {
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-[#14223B] tabular-nums">
-                      {String(kpis?.in_progress ?? 0).padStart(2, '0')}
+                      <AnimatedCounter value={kpis?.in_progress ?? 0} />
                     </div>
                     <div className="text-xs font-medium text-slate-600">In progress</div>
                   </div>
@@ -605,7 +607,7 @@ export function StudentPortal() {
                   </div>
                   <div>
                     <div className="text-2xl font-bold text-[#14223B] tabular-nums">
-                      {String(kpis?.resolved ?? 0).padStart(2, '0')}
+                      <AnimatedCounter value={kpis?.resolved ?? 0} />
                     </div>
                     <div className="text-xs font-medium text-slate-600">Resolved</div>
                   </div>
@@ -790,15 +792,15 @@ export function StudentPortal() {
           <div className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-6 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-800 mb-2">
-                  M3 · ChromaDB Policy RAG
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] mb-2">
+                  Official Circulars &amp; Policies
                 </div>
-                <h1 className="font-display text-2xl font-bold text-[#0F2B5B]">
-                  Ask Campus Rules &amp; Policies
+                <h1 className="font-display text-3xl font-normal text-[#0B1F3A]">
+                  Policy Q&amp;A
                 </h1>
                 <p className="mt-1 text-xs text-slate-600">
-                  Document-grounded answers with top-5 retrieved chunks and official circular
-                  citations (curfews, mess timings, SLAs, library hours, transport).
+                  Answers grounded directly in published KL University circulars with referenced
+                  official sources (curfews, mess timings, SLAs, library hours, transport).
                 </p>
               </div>
               <button
@@ -806,7 +808,7 @@ export function StudentPortal() {
                 onClick={() => setPage('offline')}
                 className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
               >
-                Want offline coaching? → M4 Local Bot
+                Need private coaching? → Campus Assistant
               </button>
             </div>
 
@@ -855,23 +857,21 @@ export function StudentPortal() {
           </div>
 
           {askRes && (
-            <div className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-6 space-y-4">
+            <div className="rounded-2xl bg-white border border-[#E6EAF0] card-shadow p-6 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
                     {askRes.abstained ? 'Outside Official Policy Scope' : 'Official Policy Answer'}
                   </span>
                   <span className="rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
-                    {String(askRes.provider_used || askRes.provider || '').toLowerCase().includes('ollama')
-                      ? 'RAG · Ollama Fallback'
-                      : 'RAG · Gemini'}
+                    Verified Circular Source
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {askRes.citations.map((c) => (
                     <span
                       key={c}
-                      className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-medium text-[#0F2B5B]"
+                      className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-medium text-[#0B1F3A]"
                     >
                       {c}
                     </span>
@@ -886,37 +886,43 @@ export function StudentPortal() {
                   <button
                     type="button"
                     onClick={() => setPage('report')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F05A3A] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#D9532F] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                   >
                     Need to report an issue instead? → Report a problem
                   </button>
                   <button
                     type="button"
                     onClick={() => setPage('offline')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
                   >
-                    Chat Offline (M4 Local Ollama)
+                    Ask Campus Assistant instead →
                   </button>
                 </div>
               )}
 
               {askRes.chunks.length > 0 && (
-                <details open className="rounded-xl border border-[#DCE4F0] bg-[#FAFBFD] p-3.5 text-xs">
-                  <summary className="cursor-pointer font-semibold text-[#0F2B5B]">
-                    Sources &amp; Retrieved Passages ({askRes.chunks.length} chunks)
+                <details open className="rounded-xl border border-[#DCE2EC] bg-[#FAFBFD] p-3.5 text-xs">
+                  <summary className="cursor-pointer font-semibold text-[#0B1F3A]">
+                    Referenced Official Sources ({askRes.chunks.length})
                   </summary>
                   <div className="mt-3 space-y-2">
                     {askRes.chunks.map((ch) => (
-                      <div key={ch.chunk_id} className="rounded-lg bg-white border border-slate-200 p-2.5">
+                      <div key={ch.chunk_id} className="rounded-lg bg-white border border-slate-200 p-2.5 space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-[#0F2B5B] text-[11px]">
+                          <span className="font-semibold text-[#0B1F3A] text-[11px]">
                             {ch.citation}
                           </span>
                           <span className="font-mono text-[10px] text-slate-500">
-                            {ch.source_file} · score {ch.score.toFixed(3)}
+                            {Math.round(Math.min(1, Math.max(0, ch.score)) * 100)}% match
                           </span>
                         </div>
-                        <p className="mt-1 text-slate-600 leading-relaxed">{ch.text}</p>
+                        <div className="h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#1D4ED8] transition-all duration-500"
+                            style={{ width: `${Math.round(Math.min(1, Math.max(0, ch.score)) * 100)}%` }}
+                          />
+                        </div>
+                        <p className="text-slate-600 leading-relaxed">{ch.text}</p>
                       </div>
                     ))}
                   </div>
@@ -927,26 +933,26 @@ export function StudentPortal() {
         </div>
       )}
 
-      {/* ----------------------------------------------------------------- */}
-      {/* PAGE 2B: OFFLINE AI BOT (M4 — 100% Local Ollama qwen2.5:1.5b)     */}
-      {/* ----------------------------------------------------------------- */}
+      {/* PAGE 2B: CAMPUS ASSISTANT (Private Offline Workspace) */}
       {page === 'offline' && (
-        <OfflineAIAssistant
-          onOpenAskRag={() => setPage('ask')}
-          onUseInReport={({ text, blockHint }) => {
-            setPage('report')
-            setReportMode('text')
-            setTextComplaint(text)
-            if (
-              blockHint &&
-              (blockHint === 'Central-Mess' ||
-                blockHint === 'Campus-Common' ||
-                blockHint === session?.user.hostel_block)
-            ) {
-              setLocationScope(blockHint)
-            }
-          }}
-        />
+        <ErrorBoundary sectionName="Campus Assistant" onGoHome={() => setPage('overview')}>
+          <CampusAssistant
+            onOpenPolicyQa={() => setPage('ask')}
+            onUseInReport={({ text, blockHint }) => {
+              setPage('report')
+              setReportMode('text')
+              setTextComplaint(text)
+              if (
+                blockHint &&
+                (blockHint === 'Central-Mess' ||
+                  blockHint === 'Campus-Common' ||
+                  blockHint === session?.user.hostel_block)
+              ) {
+                setLocationScope(blockHint)
+              }
+            }}
+          />
+        </ErrorBoundary>
       )}
 
       {/* ----------------------------------------------------------------- */}
@@ -1087,7 +1093,8 @@ export function StudentPortal() {
 
               {reportMode === 'voice' && (
                 <div className="space-y-3">
-                  <div className="rounded-2xl border-2 border-dashed border-[#DCE4F0] bg-[#FAFBFD] p-5 text-center space-y-3">
+                  <div className="rounded-2xl border-2 border-dashed border-[#DCE2EC] bg-[#FAFBFD] p-5 text-center space-y-3">
+                    <AudioWaveform active={recording} />
                     <div className="flex flex-wrap items-center justify-center gap-3">
                       {!recording ? (
                         <button
@@ -1180,7 +1187,7 @@ export function StudentPortal() {
                       type="text"
                       value={photoNote}
                       onChange={(e) => setPhotoNote(e.target.value)}
-                      placeholder="e.g., Ceiling fan sparking in Hostel-B Room 214"
+                      placeholder="e.g., Ceiling fan sparking in Room 204, 2nd floor"
                       className="w-full rounded-xl border border-[#DCE4F0] bg-[#FAFBFD] px-3.5 py-2 text-xs"
                     />
                   </div>
@@ -1303,10 +1310,10 @@ export function StudentPortal() {
           {/* Clean Confirmation Card */}
           {createdTicket && (
             <div className="rounded-2xl bg-[#EAF9F0] border border-[#BEE8CD] p-5 space-y-3 card-shadow">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                  Ticket #{createdTicket.ticket_id} Routed Successfully
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 text-emerald-800 font-bold text-sm">
+                  <AnimatedCheckmark className="h-10 w-10 text-emerald-600 shrink-0" />
+                  <span>Request #{createdTicket.ticket_id} Submitted Successfully</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <SeverityBadge level={createdTicket.urgency} />
@@ -1444,117 +1451,80 @@ export function StudentPortal() {
       {/* PAGE 5: CAMPUS RULES + ORIENTATION BRIEFING QUIZ                  */}
       {/* ----------------------------------------------------------------- */}
       {page === 'rules' && (
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-display text-2xl font-bold text-[#0F2B5B]">
-                Campus Circulars &amp; Hostel Rules
-              </h1>
-              <p className="text-xs text-slate-600">
-                Official KL University circulars and block notices.
-              </p>
-            </div>
-            <input
-              type="text"
-              value={rulesSearch}
-              onChange={(e) => setRulesSearch(e.target.value)}
-              placeholder="Filter rules (curfew, mess, SLA, Wi-Fi)..."
-              className="rounded-xl border border-[#DCE4F0] bg-white px-3.5 py-2 text-xs w-64"
+        <ErrorBoundary sectionName="Campus Rules" onGoHome={() => setPage('overview')}>
+          <div className="space-y-6">
+            <CampusHandbook
+              circulars={circulars}
+              onAskAboutCircular={(q) => {
+                setAskInput(q)
+                setPage('ask')
+              }}
             />
-          </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {circulars
-              .filter((c) => {
-                const q = rulesSearch.trim().toLowerCase()
-                if (!q) return true
-                return (
-                  c.title.toLowerCase().includes(q) ||
-                  c.content.toLowerCase().includes(q) ||
-                  c.id.toLowerCase().includes(q)
-                )
-              })
-              .map((c) => (
-                <div
-                  key={c.id}
-                  className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-5 space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0F2B5B]">
-                      {c.id}
-                    </span>
-                    <span className="text-[11px] text-slate-500 capitalize">{c.category}</span>
+            {/* Optional Fresher Orientation Briefing */}
+            <details className="rounded-2xl bg-white border border-[#E6EAF0] card-shadow p-5">
+              <summary className="cursor-pointer text-sm font-bold text-[#0B1F3A]">
+                Orientation Video Briefing &amp; Policy Awareness Check (Optional)
+              </summary>
+              <div className="mt-4 space-y-4">
+                <form onSubmit={handleRunRulesQuiz} className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="file"
+                    accept="video/*,.mp4,.mov,.webm"
+                    onChange={(e) => setQuizVideo(e.target.files?.[0] || null)}
+                    className="text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!quizVideo || quizBusy}
+                    className="rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
+                  >
+                    {quizBusy ? 'Preparing Briefing...' : 'Generate Briefing & Quiz'}
+                  </button>
+                </form>
+
+                {quizData && (
+                  <div className="space-y-3 pt-2 border-t border-slate-100">
+                    <p className="text-xs text-slate-700 leading-relaxed">{quizData.summary}</p>
+                    {quizData.mcqs.map((m, idx) => {
+                      const picked = quizAnswers[idx]
+                      return (
+                        <div key={m.question} className="rounded-xl bg-[#FAFBFD] border border-slate-200 p-3 space-y-2">
+                          <div className="text-xs font-semibold text-slate-900">
+                            {idx + 1}. {m.question}
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-2">
+                            {m.options.map((opt) => {
+                              const ok = opt === m.answer
+                              const sel = picked === opt
+                              let cls = 'border-slate-200 bg-white text-slate-700'
+                              if (picked) {
+                                if (ok) cls = 'border-emerald-400 bg-emerald-50 text-emerald-800'
+                                else if (sel) cls = 'border-rose-400 bg-rose-50 text-rose-800'
+                              }
+                              return (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() => setQuizAnswers((p) => ({ ...p, [idx]: opt }))}
+                                  className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-left text-xs cursor-pointer ${cls}`}
+                                >
+                                  <span>{opt}</span>
+                                  {picked && ok && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
+                                  {picked && sel && !ok && <XCircle className="h-3.5 w-3.5 text-rose-600" />}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900">{c.title}</h3>
-                  <p className="text-xs leading-relaxed text-slate-600">{c.content}</p>
-                  <div className="text-[11px] text-slate-400 pt-1">{c.source}</div>
-                </div>
-              ))}
+                )}
+              </div>
+            </details>
           </div>
-
-          {/* Orientation Video Briefing & Quiz (Separated from Report a Problem!) */}
-          <details className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-5">
-            <summary className="cursor-pointer text-sm font-bold text-[#0F2B5B]">
-              Orientation Video Briefing &amp; Policy Awareness Check (Optional Fresher Guide)
-            </summary>
-            <div className="mt-4 space-y-4">
-              <form onSubmit={handleRunRulesQuiz} className="flex flex-wrap items-center gap-3">
-                <input
-                  type="file"
-                  accept="video/*,.mp4,.mov,.webm"
-                  onChange={(e) => setQuizVideo(e.target.files?.[0] || null)}
-                  className="text-xs"
-                />
-                <button
-                  type="submit"
-                  disabled={!quizVideo || quizBusy}
-                  className="rounded-xl bg-[#0F2B5B] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
-                >
-                  {quizBusy ? 'Generating Briefing...' : 'Generate Rules Summary & Quiz'}
-                </button>
-              </form>
-
-              {quizData && (
-                <div className="space-y-3 pt-2 border-t border-slate-100">
-                  <p className="text-xs text-slate-700 leading-relaxed">{quizData.summary}</p>
-                  {quizData.mcqs.map((m, idx) => {
-                    const picked = quizAnswers[idx]
-                    return (
-                      <div key={m.question} className="rounded-xl bg-[#FAFBFD] border border-slate-200 p-3 space-y-2">
-                        <div className="text-xs font-semibold text-slate-900">
-                          {idx + 1}. {m.question}
-                        </div>
-                        <div className="grid sm:grid-cols-2 gap-2">
-                          {m.options.map((opt) => {
-                            const ok = opt === m.answer
-                            const sel = picked === opt
-                            let cls = 'border-slate-200 bg-white text-slate-700'
-                            if (picked) {
-                              if (ok) cls = 'border-emerald-400 bg-emerald-50 text-emerald-800'
-                              else if (sel) cls = 'border-rose-400 bg-rose-50 text-rose-800'
-                            }
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => setQuizAnswers((p) => ({ ...p, [idx]: opt }))}
-                                className={`flex items-center justify-between rounded-lg border px-3 py-1.5 text-left text-xs cursor-pointer ${cls}`}
-                              >
-                                <span>{opt}</span>
-                                {picked && ok && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
-                                {picked && sel && !ok && <XCircle className="h-3.5 w-3.5 text-rose-600" />}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          </details>
-        </div>
+        </ErrorBoundary>
       )}
 
       {/* ----------------------------------------------------------------- */}

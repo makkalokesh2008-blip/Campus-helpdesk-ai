@@ -222,15 +222,21 @@ export const authApi = {
   async registerStudent(payload: {
     email: string
     password: string
-    full_name: string
+    first_name: string
+    last_name: string
+    full_name?: string
     hostel_block: 'Hostel-A' | 'Hostel-B' | 'Hostel-C'
-    roll_number?: string
+    roll_number: string
     room_number?: string
   }): Promise<StoredSession> {
     const res = await fetch(`${AUTH_PREFIX}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, role: 'student' }),
+      body: JSON.stringify({
+        ...payload,
+        full_name: payload.full_name || `${payload.first_name} ${payload.last_name}`.trim(),
+        role: 'student',
+      }),
     })
     if (!res.ok) throw await parseErrorResponse(res)
     const data = (await res.json()) as TokenResponse
@@ -720,14 +726,64 @@ export const module4Api = {
       body: JSON.stringify(payload),
     })
   },
-  listSessions() {
-    return requestWithAuth<M4SessionSummary[]>(M4_PREFIX, '/api/v1/m4/sessions')
+  async listSessions(): Promise<ApiCallEnvelope<M4SessionSummary[]>> {
+    const env = await requestWithAuth<M4SessionSummary[] | { sessions?: M4SessionSummary[] }>(
+      M4_PREFIX,
+      '/api/v1/m4/sessions',
+    )
+    const raw = Array.isArray(env.data)
+      ? env.data
+      : Array.isArray(env.data?.sessions)
+        ? env.data.sessions
+        : []
+    const normalized: M4SessionSummary[] = raw.map((s) => {
+      const rec = s as unknown as Record<string, unknown>
+      return {
+        session_id: String(rec.session_id || ''),
+        title: String(rec.title || 'Saved conversation'),
+        mode: ((rec.mode || rec.last_mode || 'chat') as M4ChatMode),
+        message_count: Number(rec.message_count || 0),
+        created_at: String(rec.created_at || ''),
+        updated_at: String(rec.updated_at || ''),
+      }
+    })
+    return { ...env, data: normalized }
   },
-  getSession(sessionId: string) {
-    return requestWithAuth<M4SessionDetail>(
+  async getSession(sessionId: string): Promise<ApiCallEnvelope<M4SessionDetail>> {
+    const env = await requestWithAuth<Record<string, unknown>>(
       M4_PREFIX,
       `/api/v1/m4/sessions/${encodeURIComponent(sessionId)}`,
     )
+    const body = env.data || {}
+    const sess = (body.session as Record<string, unknown>) || body
+    const rawMsgs = Array.isArray(body.messages) ? body.messages : []
+    const messages = rawMsgs.map((m) => {
+      const item = m as Record<string, unknown>
+      const meta = (item.meta as Record<string, unknown>) || {}
+      return {
+        role: (item.role === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
+        content: String(item.content || ''),
+        mode: ((item.mode || 'chat') as M4ChatMode),
+        timestamp: item.timestamp ? String(item.timestamp) : item.created_at ? String(item.created_at) : undefined,
+        latency_ms: typeof item.latency_ms === 'number' ? item.latency_ms : null,
+        suggested_category: (item.suggested_category ?? meta.suggested_category ?? null) as string | null,
+        suggested_block_hint: (item.suggested_block_hint ?? meta.suggested_block_hint ?? null) as string | null,
+        rule_awareness: (item.rule_awareness ?? meta.rule_awareness ?? null) as M4ChatResponse['rule_awareness'],
+        complaint_hint: (item.complaint_hint ?? meta.complaint_hint ?? null) as M4ChatResponse['complaint_hint'],
+      }
+    })
+    return {
+      ...env,
+      data: {
+        session_id: String(body.session_id || sess.session_id || sessionId),
+        title: String(body.title || sess.title || 'Saved conversation'),
+        mode: ((body.mode || sess.last_mode || sess.mode || 'chat') as M4ChatMode),
+        message_count: Number(body.message_count || sess.message_count || messages.length),
+        created_at: String(body.created_at || sess.created_at || ''),
+        updated_at: String(body.updated_at || sess.updated_at || ''),
+        messages,
+      },
+    }
   },
   deleteSession(sessionId: string) {
     return requestWithAuth<{ deleted: boolean }>(

@@ -18,6 +18,7 @@ from module_jwt.db import (
     create_user,
     get_user_by_email,
     get_user_by_id,
+    get_user_by_roll_number,
     init_auth_db,
     is_allowlist_enforced,
     is_email_allowlisted,
@@ -67,6 +68,8 @@ def _to_public(user_doc: dict) -> UserPublic:
     return UserPublic(
         user_id=user_doc["user_id"],
         email=user_doc["email"],
+        first_name=user_doc.get("first_name") or "",
+        last_name=user_doc.get("last_name") or "",
         full_name=user_doc["full_name"],
         role=user_doc["role"],
         hostel_block=user_doc.get("hostel_block"),
@@ -181,12 +184,33 @@ async def register(payload: RegisterRequest, response: Response) -> TokenRespons
     if get_user_by_email(payload.email) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="An account with this email already exists",
+            detail="An account with this @kluniversity.in email already exists.",
         )
+
+    if get_user_by_roll_number(payload.roll_number) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this roll number is already registered.",
+        )
+
+    first = (payload.first_name or "").strip()
+    last = (payload.last_name or "").strip()
+    if not first and payload.full_name:
+        parts = payload.full_name.strip().split()
+        first = parts[0]
+        last = " ".join(parts[1:]) if len(parts) > 1 else ""
+    if not first:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="First name is required.",
+        )
+    full_name = f"{first} {last}".strip()
 
     user_doc = create_user(
         email=payload.email,
-        full_name=payload.full_name,
+        first_name=first,
+        last_name=last,
+        full_name=full_name,
         role="student",
         hostel_block=payload.hostel_block,
         assigned_scope=payload.hostel_block,
