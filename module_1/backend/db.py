@@ -424,6 +424,8 @@ def init_m1_db() -> StorageBackend:
         tickets.create_index([("ticket_id", ASCENDING)], unique=True)
         tickets.create_index([("owner_id", ASCENDING)])
         tickets.create_index([("assigned_scope", ASCENDING)])
+        tickets.create_index([("status", ASCENDING)])
+        tickets.create_index([("created_at", DESCENDING)])
         events.create_index([("ticket_id", ASCENDING), ("timestamp", DESCENDING)])
         circulars.create_index([("id", ASCENDING)], unique=True)
 
@@ -504,6 +506,9 @@ def init_m1_db() -> StorageBackend:
             ("assigned_scope", "TEXT NOT NULL DEFAULT 'Hostel-B'"),
             ("location_detail", "TEXT"),
             ("location_override_reason", "TEXT"),
+            ("location_override_used", "INTEGER NOT NULL DEFAULT 0"),
+            ("detected_text_block", "TEXT"),
+            ("final_routed_block", "TEXT"),
             ("assigned_technician", "TEXT"),
             ("transcript", "TEXT"),
             ("source_modality", "TEXT NOT NULL DEFAULT 'text'"),
@@ -736,9 +741,12 @@ def _doc_to_ticket(doc: dict[str, Any] | sqlite3.Row) -> TicketRecord:
     d["needs_review"] = bool(d.get("needs_review", False))
     d["escalated"] = bool(d.get("escalated", False))
     d["escalated_cross_block"] = bool(d.get("escalated_cross_block", False))
+    d["location_override_used"] = bool(d.get("location_override_used", False))
     d["reopen_count"] = int(d.get("reopen_count") or 0)
     if not d.get("assigned_scope"):
         d["assigned_scope"] = d.get("hostel_block") or "Hostel-A"
+    if not d.get("final_routed_block"):
+        d["final_routed_block"] = d.get("assigned_scope")
     d["is_overdue"] = _compute_overdue(str(d.get("status", "open")), d.get("sla_due_at"))
     return TicketRecord(**d)
 
@@ -805,6 +813,9 @@ def create_ticket(
     assigned_scope: str,
     location_detail: str,
     location_override_reason: str | None,
+    location_override_used: bool = False,
+    detected_text_block: str | None = None,
+    final_routed_block: str | None = None,
     assigned_warden: str,
     assigned_handler: str,
     summary: str,
@@ -844,6 +855,9 @@ def create_ticket(
         "assigned_scope": assigned_scope,
         "location_detail": location_detail,
         "location_override_reason": location_override_reason,
+        "location_override_used": location_override_used,
+        "detected_text_block": detected_text_block,
+        "final_routed_block": final_routed_block or assigned_scope,
         "assigned_warden": assigned_warden,
         "assigned_handler": assigned_handler,
         "assigned_technician": None,
@@ -880,14 +894,15 @@ def create_ticket(
                 INSERT INTO tickets (
                     ticket_id, title, department, category, urgency, status,
                     owner_id, owner_name, owner_hostel, hostel_block, assigned_scope,
-                    location_detail, location_override_reason, assigned_warden,
+                    location_detail, location_override_reason, location_override_used,
+                    detected_text_block, final_routed_block, assigned_warden,
                     assigned_handler, assigned_technician, summary, transcript,
                     source_modality, provider_used, provider_error, confidence,
                     needs_review, sla_hours, sla_due_at, escalated, escalated_cross_block,
                     reopen_count, possible_duplicate_of, media_preview_b64,
                     attachment_relpath, attachment_mime,
                     media_metadata_json, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     ticket_id,
@@ -903,6 +918,9 @@ def create_ticket(
                     assigned_scope,
                     location_detail,
                     location_override_reason,
+                    1 if location_override_used else 0,
+                    detected_text_block,
+                    final_routed_block or assigned_scope,
                     assigned_warden,
                     assigned_handler,
                     None,
@@ -941,8 +959,23 @@ def create_ticket(
             "provider_used": provider_used,
             "needs_review": needs_review,
             "location_override_reason": location_override_reason,
+            "location_override_used": location_override_used,
+            "detected_text_block": detected_text_block,
+            "final_routed_block": final_routed_block or assigned_scope,
         },
     )
+    if location_override_used:
+        append_ticket_event(
+            ticket_id=ticket_id,
+            actor_id=owner_id,
+            actor_role="student",
+            event_type="location_override_confirmed",
+            details={
+                "detected_text_block": detected_text_block,
+                "final_routed_block": final_routed_block or assigned_scope,
+                "reason": location_override_reason,
+            },
+        )
     return _doc_to_ticket(doc)
 
 

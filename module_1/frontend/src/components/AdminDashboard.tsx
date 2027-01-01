@@ -5,6 +5,7 @@ import {
   ShieldCheck,
   ClipboardList,
   BookOpen,
+  Bot,
   Cpu,
   Settings,
   UserPlus,
@@ -45,6 +46,7 @@ import type {
 } from '../types/api'
 import { AIModulesHub } from './AIModulesHub'
 import { AppShell, type NavItem } from './AppShell'
+import { OfflineAIAssistant } from './OfflineAIAssistant'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
@@ -54,6 +56,7 @@ type AdminPage =
   | 'wardens'
   | 'complaints'
   | 'circulars'
+  | 'offline'
   | 'ai'
   | 'settings'
 
@@ -151,7 +154,8 @@ export function AdminDashboard() {
     { id: 'wardens', label: 'Manage Wardens', icon: ShieldCheck },
     { id: 'complaints', label: 'Campus Desk & Complaints', icon: ClipboardList },
     { id: 'circulars', label: 'Circulars & Bulletin', icon: BookOpen },
-    { id: 'ai', label: 'AI Modules', icon: Cpu },
+    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
+    { id: 'ai', label: 'AI Modules', icon: Cpu, badge: 'M1–M4', badgeColor: 'cobalt' },
     { id: 'settings', label: 'System Settings', icon: Settings },
   ]
 
@@ -1067,6 +1071,11 @@ export function AdminDashboard() {
             ))}
           </div>
         </div>
+      )}
+
+      {/* OFFLINE AI BOT (M4 — 100% Local Ollama + Routing Lab) */}
+      {page === 'offline' && (
+        <OfflineAIAssistant onOpenAskRag={() => setPage('ai')} />
       )}
 
       {/* AI MODULES (Admin only!) */}

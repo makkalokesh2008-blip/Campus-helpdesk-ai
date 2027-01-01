@@ -52,6 +52,7 @@ from module_1.backend.providers import (
 )
 from module_1.backend.routing import (
     assert_student_can_select_scope,
+    preview_ticket_routing,
     resolve_ticket_routing,
 )
 from module_1.backend.schemas import (
@@ -60,6 +61,8 @@ from module_1.backend.schemas import (
     CircularItem,
     ImageComplaintResponse,
     Module1HealthResponse,
+    PreviewRouteRequest,
+    PreviewRouteResponse,
     TextAnswerResponse,
     TextComplaintRequest,
     TextQuestionRequest,
@@ -249,6 +252,29 @@ async def m1_text_question(
     return result
 
 
+def _parse_bool_flag(raw: str | bool | None) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    if raw is None:
+        return False
+    return str(raw).strip().lower() in ("true", "1", "yes", "on")
+
+
+@app.post("/api/v1/m1/tickets/preview-route", response_model=PreviewRouteResponse, tags=["module1"])
+@app.post("/api/v1/tickets/preview-route", response_model=PreviewRouteResponse, tags=["tickets"])
+async def preview_route_endpoint(
+    payload: PreviewRouteRequest,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+) -> PreviewRouteResponse:
+    """Live non-mutating route preview & cross-block mismatch checker for Report a Problem."""
+    result = preview_ticket_routing(
+        text=payload.text,
+        selected_block=payload.selected_block,
+        user=current_user,
+    )
+    return PreviewRouteResponse(**result)
+
+
 @app.post("/api/v1/m1/audio", response_model=AudioComplaintResponse, tags=["module1"])
 async def m1_audio_complaint(
     response: Response,
@@ -256,6 +282,8 @@ async def m1_audio_complaint(
     hostel_block: str | None = Form(default=None),
     transcript_hint: str | None = Form(default=None),
     note: str | None = Form(default=None),
+    allow_location_override: str | None = Form(default=None),
+    override_reason: str | None = Form(default=None),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> AudioComplaintResponse:
     backend = init_m1_db()
@@ -282,6 +310,8 @@ async def m1_audio_complaint(
         urgency_override=analysis["urgency"],
         enforce_student_block_lock=True,
         student_role=current_user.role,
+        allow_location_override=_parse_bool_flag(allow_location_override),
+        override_reason=override_reason,
     )
 
     audio_rel_path = _save_upload_artifact("audio", filename, raw_bytes)
@@ -296,6 +326,9 @@ async def m1_audio_complaint(
         assigned_scope=routing.resolved_scope,
         location_detail=routing.location_detail,
         location_override_reason=routing.location_override_reason,
+        location_override_used=routing.location_override_used,
+        detected_text_block=routing.detected_text_block,
+        final_routed_block=routing.final_routed_block,
         assigned_warden=routing.assigned_warden,
         assigned_handler=routing.assigned_handler,
         summary=analysis["summary"],
@@ -363,6 +396,8 @@ async def m1_image_complaint(
     file: UploadFile = File(...),
     hostel_block: str | None = Form(default=None),
     description_hint: str | None = Form(default=None),
+    allow_location_override: str | None = Form(default=None),
+    override_reason: str | None = Form(default=None),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> ImageComplaintResponse:
     backend = init_m1_db()
@@ -375,6 +410,8 @@ async def m1_image_complaint(
             user_home_hostel=current_user.hostel_block,
             enforce_student_block_lock=True,
             student_role=current_user.role,
+            allow_location_override=_parse_bool_flag(allow_location_override),
+            override_reason=override_reason,
         )
     raw_bytes, filename, content_type = await _read_upload_bounded(
         file,
@@ -417,6 +454,8 @@ async def create_text_ticket(
         sub_location_hint=f"Room {payload.room_number}" if payload.room_number else None,
         enforce_student_block_lock=True,
         student_role=current_user.role,
+        allow_location_override=payload.allow_location_override,
+        override_reason=payload.override_reason,
     )
     analysis, provider_used, err_reason = await analyze_text_complaint(payload.complaint_text)
     routing = resolve_ticket_routing(
@@ -428,6 +467,8 @@ async def create_text_ticket(
         sub_location_hint=f"Room {payload.room_number}" if payload.room_number else None,
         enforce_student_block_lock=True,
         student_role=current_user.role,
+        allow_location_override=payload.allow_location_override,
+        override_reason=payload.override_reason,
     )
 
     ticket_rec = create_ticket(
@@ -441,6 +482,9 @@ async def create_text_ticket(
         assigned_scope=routing.resolved_scope,
         location_detail=routing.location_detail,
         location_override_reason=routing.location_override_reason,
+        location_override_used=routing.location_override_used,
+        detected_text_block=routing.detected_text_block,
+        final_routed_block=routing.final_routed_block,
         assigned_warden=routing.assigned_warden,
         assigned_handler=routing.assigned_handler,
         summary=analysis["summary"],
@@ -472,9 +516,12 @@ async def create_image_ticket(
     file: UploadFile = File(...),
     hostel_block: str | None = Form(default=None),
     description_hint: str | None = Form(default=None),
+    allow_location_override: str | None = Form(default=None),
+    override_reason: str | None = Form(default=None),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> TicketRecord:
     backend = init_m1_db()
+    allow_ovr = _parse_bool_flag(allow_location_override)
     # Hard block cross-hostel BEFORE saving uploaded file or invoking paid Gemini Vision API!
     preview_block = assert_student_can_select_scope(current_user, hostel_block)
     if description_hint:
@@ -484,6 +531,8 @@ async def create_image_ticket(
             user_home_hostel=current_user.hostel_block,
             enforce_student_block_lock=True,
             student_role=current_user.role,
+            allow_location_override=allow_ovr,
+            override_reason=override_reason,
         )
     raw_bytes, filename, content_type = await _read_upload_bounded(
         file, allowed_prefixes=("image/",)
@@ -506,6 +555,8 @@ async def create_image_ticket(
         custom_title=f"{vision_res.issue_type} — {preview_block}" if provider_used == "gemini" else None,
         enforce_student_block_lock=True,
         student_role=current_user.role,
+        allow_location_override=allow_ovr,
+        override_reason=override_reason,
     )
     rel_path = _save_upload_artifact("images", filename, raw_bytes)
 
@@ -520,6 +571,9 @@ async def create_image_ticket(
         assigned_scope=routing.resolved_scope,
         location_detail=routing.location_detail,
         location_override_reason=routing.location_override_reason,
+        location_override_used=routing.location_override_used,
+        detected_text_block=routing.detected_text_block,
+        final_routed_block=routing.final_routed_block,
         assigned_warden=routing.assigned_warden,
         assigned_handler=routing.assigned_handler,
         summary=extra.get("visual_summary") or vision_res.issue_type,
@@ -554,10 +608,13 @@ async def create_video_ticket(
     file: UploadFile = File(...),
     hostel_block: str | None = Form(default=None),
     context_note: str | None = Form(default=None),
+    allow_location_override: str | None = Form(default=None),
+    override_reason: str | None = Form(default=None),
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> TicketRecord:
     """Student video complaint intake (NO MCQs — creates a real routed ticket)."""
     backend = init_m1_db()
+    allow_ovr = _parse_bool_flag(allow_location_override)
     allowed_scope = assert_student_can_select_scope(current_user, hostel_block)
     if context_note:
         resolve_ticket_routing(
@@ -566,6 +623,8 @@ async def create_video_ticket(
             user_home_hostel=current_user.hostel_block,
             enforce_student_block_lock=True,
             student_role=current_user.role,
+            allow_location_override=allow_ovr,
+            override_reason=override_reason,
         )
     raw_bytes, filename, content_type = await _read_upload_bounded(
         file, allowed_prefixes=("video/",)
@@ -586,6 +645,8 @@ async def create_video_ticket(
         urgency_override=analysis["urgency"],
         enforce_student_block_lock=True,
         student_role=current_user.role,
+        allow_location_override=allow_ovr,
+        override_reason=override_reason,
     )
     video_rel_path = _save_upload_artifact("video", filename, raw_bytes)
 
@@ -600,6 +661,9 @@ async def create_video_ticket(
         assigned_scope=routing.resolved_scope,
         location_detail=routing.location_detail,
         location_override_reason=routing.location_override_reason,
+        location_override_used=routing.location_override_used,
+        detected_text_block=routing.detected_text_block,
+        final_routed_block=routing.final_routed_block,
         assigned_warden=routing.assigned_warden,
         assigned_handler=routing.assigned_handler,
         summary=analysis["summary"],

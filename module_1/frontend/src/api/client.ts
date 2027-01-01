@@ -11,8 +11,15 @@ import type {
   M2SummarizeResponse,
   M3EvalReport,
   M3QueryResponse,
+  M4ChatMode,
+  M4ChatResponse,
   M4EvalReport,
+  M4ModelCardResponse,
   M4RouteResponse,
+  M4SessionDetail,
+  M4SessionSummary,
+  M4StatusResponse,
+  PreviewRouteResponse,
   SeverityLevel,
   StaffDirectoryEntry,
   TextAnswerResponse,
@@ -98,10 +105,15 @@ async function parseErrorResponse(res: Response): Promise<ApiError> {
         body.error.message,
         res.status,
         body.error.code || `HTTP_${res.status}`,
-        body.error.details,
+        body.error.details ?? body.error,
       )
     }
     if (body?.detail) {
+      if (typeof body.detail === 'object') {
+        const msg = body.detail.message || JSON.stringify(body.detail)
+        const code = body.detail.code || `HTTP_${res.status}`
+        return new ApiError(msg, res.status, code, body.detail)
+      }
       return new ApiError(String(body.detail), res.status, `HTTP_${res.status}`)
     }
   } catch {
@@ -266,11 +278,27 @@ export const module1Api = {
     })
   },
 
-  submitAudio(file: File, hostelBlock?: string, transcriptHint?: string) {
+  previewRoute(text: string, selected_block?: string) {
+    return requestWithAuth<PreviewRouteResponse>(M1_PREFIX, '/api/v1/m1/tickets/preview-route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, selected_block }),
+    })
+  },
+
+  submitAudio(
+    file: File,
+    hostelBlock?: string,
+    transcriptHint?: string,
+    allowLocationOverride?: boolean,
+    overrideReason?: string,
+  ) {
     const form = new FormData()
     form.append('file', file)
     if (hostelBlock) form.append('hostel_block', hostelBlock)
     if (transcriptHint) form.append('transcript_hint', transcriptHint)
+    if (allowLocationOverride) form.append('allow_location_override', 'true')
+    if (overrideReason) form.append('override_reason', overrideReason)
     return requestWithAuth<AudioComplaintResponse>(M1_PREFIX, '/api/v1/m1/audio', {
       method: 'POST',
       body: form,
@@ -287,11 +315,19 @@ export const module1Api = {
     })
   },
 
-  analyzeImage(file: File, hostelBlock?: string, descriptionHint?: string) {
+  analyzeImage(
+    file: File,
+    hostelBlock?: string,
+    descriptionHint?: string,
+    allowLocationOverride?: boolean,
+    overrideReason?: string,
+  ) {
     const form = new FormData()
     form.append('file', file)
     if (hostelBlock) form.append('hostel_block', hostelBlock)
     if (descriptionHint) form.append('description_hint', descriptionHint)
+    if (allowLocationOverride) form.append('allow_location_override', 'true')
+    if (overrideReason) form.append('override_reason', overrideReason)
     return requestWithAuth<ImageComplaintResponse>(M1_PREFIX, '/api/v1/m1/image', {
       method: 'POST',
       body: form,
@@ -302,6 +338,8 @@ export const module1Api = {
     complaint_text: string
     hostel_block?: string
     room_number?: string
+    allow_location_override?: boolean
+    override_reason?: string
   }) {
     return requestWithAuth<TicketRecord>(M1_PREFIX, '/api/v1/tickets/text', {
       method: 'POST',
@@ -310,22 +348,38 @@ export const module1Api = {
     })
   },
 
-  createImageTicket(file: File, hostelBlock?: string, descriptionHint?: string) {
+  createImageTicket(
+    file: File,
+    hostelBlock?: string,
+    descriptionHint?: string,
+    allowLocationOverride?: boolean,
+    overrideReason?: string,
+  ) {
     const form = new FormData()
     form.append('file', file)
     if (hostelBlock) form.append('hostel_block', hostelBlock)
     if (descriptionHint) form.append('description_hint', descriptionHint)
+    if (allowLocationOverride) form.append('allow_location_override', 'true')
+    if (overrideReason) form.append('override_reason', overrideReason)
     return requestWithAuth<TicketRecord>(M1_PREFIX, '/api/v1/tickets/image', {
       method: 'POST',
       body: form,
     })
   },
 
-  createVideoTicket(file: File, hostelBlock?: string, contextNote?: string) {
+  createVideoTicket(
+    file: File,
+    hostelBlock?: string,
+    contextNote?: string,
+    allowLocationOverride?: boolean,
+    overrideReason?: string,
+  ) {
     const form = new FormData()
     form.append('file', file)
     if (hostelBlock) form.append('hostel_block', hostelBlock)
     if (contextNote) form.append('context_note', contextNote)
+    if (allowLocationOverride) form.append('allow_location_override', 'true')
+    if (overrideReason) form.append('override_reason', overrideReason)
     return requestWithAuth<TicketRecord>(M1_PREFIX, '/api/v1/tickets/video', {
       method: 'POST',
       body: form,
@@ -651,6 +705,37 @@ export const module3Api = {
 }
 
 export const module4Api = {
+  status() {
+    return requestWithAuth<M4StatusResponse>(M4_PREFIX, '/api/v1/m4/status')
+  },
+  chat(payload: {
+    message: string
+    mode: M4ChatMode
+    session_id?: string
+    history?: Array<{ role: 'user' | 'assistant'; content: string }>
+  }) {
+    return requestWithAuth<M4ChatResponse>(M4_PREFIX, '/api/v1/m4/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  },
+  listSessions() {
+    return requestWithAuth<M4SessionSummary[]>(M4_PREFIX, '/api/v1/m4/sessions')
+  },
+  getSession(sessionId: string) {
+    return requestWithAuth<M4SessionDetail>(
+      M4_PREFIX,
+      `/api/v1/m4/sessions/${encodeURIComponent(sessionId)}`,
+    )
+  },
+  deleteSession(sessionId: string) {
+    return requestWithAuth<{ deleted: boolean }>(
+      M4_PREFIX,
+      `/api/v1/m4/sessions/${encodeURIComponent(sessionId)}`,
+      { method: 'DELETE' },
+    )
+  },
   route(text: string, use_ollama = true) {
     return requestWithAuth<M4RouteResponse>(M4_PREFIX, '/api/v1/m4/route', {
       method: 'POST',
@@ -660,5 +745,20 @@ export const module4Api = {
   },
   evalComparison() {
     return requestWithAuth<M4EvalReport>(M4_PREFIX, '/api/v1/m4/eval')
+  },
+  compareDataset() {
+    return requestWithAuth<M4EvalReport>(M4_PREFIX, '/api/v1/m4/compare')
+  },
+  modelCard() {
+    return requestWithAuth<M4ModelCardResponse>(M4_PREFIX, '/api/v1/m4/model-card')
+  },
+  async fetchArtifactBlobUrl(name: string): Promise<string | null> {
+    const session = loadSession()
+    const res = await fetch(`${M4_PREFIX}/api/v1/m4/artifacts/${encodeURIComponent(name)}`, {
+      headers: session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {},
+    })
+    if (!res.ok) return null
+    const blob = await res.blob()
+    return URL.createObjectURL(blob)
   },
 }

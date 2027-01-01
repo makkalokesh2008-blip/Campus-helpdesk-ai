@@ -78,24 +78,36 @@ DOMAIN_KEYWORD_RULES: list[tuple[str, list[str], SeverityLevel]] = [
     ("carpentry", ["carpentry", "furniture", "cupboard", "hinge", "bed frame", "desk", "chair", "door lock", "window latch", "mortise"], "medium"),
 ]
 
+_ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\u200e\u200f\ufeff\u2060]")
+
 _HOSTEL_A_PATTERNS = [
-    r"\bhostel[\s\-_]*a\b",
-    r"\bh[\s\-_]*a\b",
-    r"\bblock[\s\-_]*a\b",
-    r"\ba[\s\-_]*block\b",
+    r"\bhostel[\s\-_]+a\b(?!\s*(?:fan|light|tap|pipe|leak|problem|issue|roommate|corridor|door|chair|desk|bed|table|switch|bulb|ac|mess|bus))",
+    r"\bhostel[\s\-_]*a\b(?=\s*(?:room|floor|wing|block|warden|pantry|washroom|bathroom|corridor|gate|lift|no|number|\d|,|\.|$))",
+    r"\bh[\s\-_]+a\b(?=\s*(?:room|floor|wing|\d|,|\.|$))",
+    r"\bh\-a\b",
+    r"\bblock[\s\-_]+a\b(?!\s*(?:pipe|leak|drain|wire|tap|door|window|fan|light|road|path|valve|sink|toilet|vent|cable|seat|line))",
+    r"\ba[\s\-_]+block\b",
 ]
 _HOSTEL_B_PATTERNS = [
-    r"\bhostel[\s\-_]*b\b",
-    r"\bh[\s\-_]*b\b",
-    r"\bblock[\s\-_]*b\b",
-    r"\bb[\s\-_]*block\b",
+    r"\bhostel[\s\-_]+b\b",
+    r"\bh[\s\-_]+b\b(?=\s*(?:room|floor|wing|\d|,|\.|$))",
+    r"\bh\-b\b",
+    r"\bblock[\s\-_]+b\b",
+    r"\bb[\s\-_]+block\b",
 ]
 _HOSTEL_C_PATTERNS = [
-    r"\bhostel[\s\-_]*c\b",
-    r"\bh[\s\-_]*c\b",
-    r"\bblock[\s\-_]*c\b",
-    r"\bc[\s\-_]*block\b",
+    r"\bhostel[\s\-_]+c\b",
+    r"\bh[\s\-_]+c\b(?=\s*(?:room|floor|wing|\d|,|\.|$))",
+    r"\bh\-c\b",
+    r"\bblock[\s\-_]+c\b",
+    r"\bc[\s\-_]+block\b",
 ]
+
+
+def _sanitize_text_for_match(text: str) -> str:
+    """Strip invisible zero-width Unicode spoofing chars and normalize whitespace."""
+    cleaned = _ZERO_WIDTH_RE.sub("", text or "")
+    return re.sub(r"\s+", " ", cleaned).strip()
 _MESS_PATTERNS = [
     r"\bcentral[\s\-_]*mess\b",
     r"\bdining[\s\-_]*hall\b",
@@ -142,6 +154,9 @@ class RoutingDecision:
     matched_domain_rule: bool
     escalated: bool = False
     escalated_cross_block: bool = False
+    location_override_used: bool = False
+    detected_text_block: str | None = None
+    final_routed_block: str | None = None
 
 
 def is_safety_emergency(text: str) -> bool:
@@ -165,8 +180,9 @@ def classify_domain_text(text: str) -> tuple[str, str, SeverityLevel, str, bool]
 
 
 def extract_mentioned_hostels(text: str) -> list[str]:
-    """Return every explicit Hostel-A/B/C reference (including abbreviations like H-C, block c, C-block)."""
-    low = text.lower()
+    """Return every explicit Hostel-A/B/C reference (stripping zero-width Unicode and guarding false positives)."""
+    low = _sanitize_text_for_match(text).lower()
+    # Guard against common English phrases like "block a pipe", "block a drain", "hostel a fan"
     found: list[str] = []
     if any(re.search(p, low) for p in _HOSTEL_A_PATTERNS):
         found.append("Hostel-A")
@@ -305,14 +321,25 @@ def assert_student_can_select_scope(user: AuthenticatedUser, selected_scope: str
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
-                "code": "cross_hostel_forbidden",
+                "code": "unauthorized_target_block",
                 "message": (
                     f"You are registered in {home}. You may only submit hostel complaints for "
                     f"{home}, Central-Mess, or Campus-Common (Academic/Library/Transport)."
                 ),
+                "user_block": home,
+                "allowed_blocks": [home, "Central-Mess", "Campus-Common"],
+                "can_override_to_allowed_block": False,
             },
         )
     return norm
+
+
+def _sanitize_override_reason(raw: str | None) -> str:
+    cleaned = _sanitize_text_for_match(raw or "")
+    cleaned = re.sub(r"[^a-zA-Z0-9_\-\s/:,.]", "", cleaned).strip()
+    if not cleaned:
+        return "stt_misheard_or_background_noise"
+    return cleaned[:80]
 
 
 def resolve_ticket_routing(
@@ -326,9 +353,12 @@ def resolve_ticket_routing(
     sub_location_hint: str | None = None,
     enforce_student_block_lock: bool = False,
     student_role: str = "student",
+    allow_location_override: bool = False,
+    override_reason: str | None = None,
 ) -> RoutingDecision:
     """Resolve category, urgency, exact scope, assigned owner, SLA, and title under the routing law."""
-    cat, dept, urg, base_title, matched = classify_domain_text(text)
+    sanitized_text = _sanitize_text_for_match(text)
+    cat, dept, urg, base_title, matched = classify_domain_text(sanitized_text)
     if category_override and category_override in DEPARTMENT_ROUTING:
         # Never let external LLM override strong mess_food or transport keywords to general/sanitation
         if not (
@@ -340,17 +370,19 @@ def resolve_ticket_routing(
             matched = True
     if urgency_override:
         # Preserve critical safety escalation even if an external vision model picks low
-        if is_safety_emergency(text):
+        if is_safety_emergency(sanitized_text):
             urg = "critical"
         else:
             urg = urgency_override
 
     home = normalize_scope_label(user_home_hostel) or "Hostel-A"
     sel_norm = normalize_scope_label(selected_scope) or home
-    mentioned_hostels = extract_mentioned_hostels(text)
+    mentioned_hostels = extract_mentioned_hostels(sanitized_text)
     foreign_hostels = [h for h in mentioned_hostels if h != home]
-    emergency = is_safety_emergency(text)
-    override_reason: str | None = None
+    emergency = is_safety_emergency(sanitized_text)
+    override_reason_text: str | None = None
+    location_override_used = False
+    detected_text_block: str | None = foreign_hostels[0] if foreign_hostels else None
     escalated = False
     escalated_cross_block = False
 
@@ -363,55 +395,71 @@ def resolve_ticket_routing(
                     "message": "Only students may file complaints.",
                 },
             )
+        # HARD INVARIANT: Submitted target block MUST ALWAYS be inside {home, Central-Mess, Campus-Common},
+        # even when allow_location_override=True!
         if sel_norm in HOSTEL_BLOCKS and sel_norm != home:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail={
-                    "code": "cross_hostel_forbidden",
+                    "code": "unauthorized_target_block",
                     "message": (
                         f"You are registered in {home}. You may only submit hostel complaints for "
                         f"{home}, Central-Mess, or Campus-Common (Academic/Library/Transport)."
                     ),
+                    "user_block": home,
+                    "allowed_blocks": [home, "Central-Mess", "Campus-Common"],
+                    "can_override_to_allowed_block": False,
                 },
             )
-        # Rule R4/R10/R16: Foreign hostel spoofed in text/audio/note
-        if foreign_hostels and not (cat == "mess_food" and _mentions_mess_area(text)):
+        # Rule R4/R10/R16: Foreign hostel detected in text/audio/note
+        if foreign_hostels and not (cat == "mess_food" and _mentions_mess_area(sanitized_text)):
+            target = foreign_hostels[0]
             if emergency:
                 # Genuine life-safety emergency -> Admin critical escalation (NOT silently dropped into another hostel queue)
                 resolved_scope = "Campus-Common"
                 urg = "critical"
                 escalated = True
                 escalated_cross_block = True
-                override_reason = (
+                override_reason_text = (
                     f"Cross-block safety emergency detected ({', '.join(foreign_hostels)}); "
                     f"escalated directly to Admin Campus Desk with critical priority."
                 )
+            elif allow_location_override:
+                # Safe override: route STRICTLY to the student's authorized sel_norm (NEVER to foreign_hostels[0]!)
+                resolved_scope = sel_norm
+                location_override_used = True
+                reason_code = _sanitize_override_reason(override_reason)
+                override_reason_text = (
+                    f"Location override ({reason_code}): AI/transcript heard {target}, "
+                    f"but ticket was locked and routed to {sel_norm}."
+                )
             else:
-                target = foreign_hostels[0]
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail={
-                        "code": "cross_hostel_forbidden",
+                        "code": "cross_block_detected",
                         "message": (
                             f"Detected location {target} differs from your registered block ({home}). "
-                            f"Cross-block hostel issues must be reported by a {target} resident."
+                            f"If the mic or AI misheard background noise, confirm override to route strictly under {sel_norm}."
                         ),
+                        "detected_block": target,
+                        "user_block": home,
+                        "allowed_block": sel_norm,
+                        "allowed_blocks": [home, "Central-Mess", "Campus-Common"],
+                        "can_override_to_allowed_block": True,
                     },
                 )
         elif cat == "mess_food" or sel_norm == "Central-Mess":
-            if sel_norm == "Central-Mess" and foreign_hostels:
-                # Handled above unless mess keyword present
-                pass
             resolved_scope = "Central-Mess"
             if sel_norm != "Central-Mess":
-                override_reason = (
+                override_reason_text = (
                     "Auto-routed to Central-Mess (food & dining issues are handled campus-wide by Prof. Meera Iyer)."
                 )
         elif sel_norm == "Campus-Common":
             resolved_scope = "Campus-Common"
-        elif _mentions_shared_common_area(text) and home not in mentioned_hostels and "biometric" not in text.lower():
+        elif _mentions_shared_common_area(sanitized_text) and home not in mentioned_hostels and "biometric" not in sanitized_text.lower():
             resolved_scope = "Campus-Common"
-            override_reason = (
+            override_reason_text = (
                 "Auto-routed to Campus-Common (Academic, Library, Lab & Transport issues are handled by KL Campus Admin)."
             )
         else:
@@ -420,12 +468,12 @@ def resolve_ticket_routing(
         if cat == "mess_food":
             resolved_scope = "Central-Mess"
             if sel_norm != "Central-Mess":
-                override_reason = f"Mess/food complaint routed automatically to Central-Mess (overrode {sel_norm})"
+                override_reason_text = f"Mess/food complaint routed automatically to Central-Mess (overrode {sel_norm})"
         elif mentioned_hostels:
             resolved_scope = mentioned_hostels[0]
             if resolved_scope != sel_norm:
-                override_reason = f"Detected location '{resolved_scope}' in complaint text (overrode {sel_norm})"
-        elif _mentions_shared_common_area(text):
+                override_reason_text = f"Detected location '{resolved_scope}' in complaint text (overrode {sel_norm})"
+        elif _mentions_shared_common_area(sanitized_text):
             resolved_scope = "Campus-Common"
         else:
             resolved_scope = sel_norm
@@ -434,7 +482,7 @@ def resolve_ticket_routing(
         resolved_scope = "Campus-Common"
 
     warden_id, handler_email, handler_name = SCOPE_HANDLER_MAP[resolved_scope]
-    sub_loc = sub_location_hint or extract_sub_location(text)
+    sub_loc = sub_location_hint or extract_sub_location(sanitized_text)
     loc_detail = f"{resolved_scope} · {sub_loc}" if sub_loc else resolved_scope
 
     if custom_title and custom_title.strip():
@@ -449,7 +497,7 @@ def resolve_ticket_routing(
             base_title=base_title,
             resolved_scope=resolved_scope,
             sub_location=sub_loc,
-            raw_text=text,
+            raw_text=sanitized_text,
         )
 
     sla_hours = SLA_HOURS_BY_URGENCY[urg]
@@ -464,11 +512,110 @@ def resolve_ticket_routing(
         assigned_warden=warden_id,
         assigned_handler_email=handler_email,
         assigned_handler=handler_name,
-        location_override_reason=override_reason,
+        location_override_reason=override_reason_text,
         title=title,
         sla_hours=sla_hours,
         sla_due_at=sla_due_at,
         matched_domain_rule=matched,
         escalated=escalated,
         escalated_cross_block=escalated_cross_block,
+        location_override_used=location_override_used,
+        detected_text_block=detected_text_block,
+        final_routed_block=resolved_scope,
     )
+
+
+def preview_ticket_routing(
+    *,
+    text: str,
+    selected_block: str | None,
+    user: AuthenticatedUser,
+) -> dict:
+    """Non-mutating live routing preview for Report a Problem UI."""
+    home = normalize_scope_label(user.hostel_block) or "Hostel-A"
+    allowed_blocks = [home, "Central-Mess", "Campus-Common"]
+    sel_norm = normalize_scope_label(selected_block) or home
+    sanitized = _sanitize_text_for_match(text)
+    cat, dept, urg, _base_title, _matched = classify_domain_text(sanitized)
+    mentioned = extract_mentioned_hostels(sanitized)
+    foreign = [h for h in mentioned if h != home]
+    emergency = is_safety_emergency(sanitized)
+
+    unauthorized_target = sel_norm in HOSTEL_BLOCKS and sel_norm != home
+    if unauthorized_target:
+        return {
+            "category": cat,
+            "department": dept,
+            "urgency": urg,
+            "user_block": home,
+            "selected_block": sel_norm,
+            "allowed_blocks": allowed_blocks,
+            "detected_text_block": foreign[0] if foreign else sel_norm,
+            "predicted_scope": home,
+            "assigned_handler": SCOPE_HANDLER_MAP[home][2],
+            "cross_block_conflict": True,
+            "can_override_to_allowed_block": False,
+            "is_emergency": emergency,
+            "message": f"You are registered in {home} and cannot select {sel_norm}.",
+        }
+
+    if foreign and not (cat == "mess_food" and _mentions_mess_area(sanitized)):
+        if emergency:
+            return {
+                "category": cat,
+                "department": dept,
+                "urgency": "critical",
+                "user_block": home,
+                "selected_block": sel_norm,
+                "allowed_blocks": allowed_blocks,
+                "detected_text_block": foreign[0],
+                "predicted_scope": "Campus-Common",
+                "assigned_handler": SCOPE_HANDLER_MAP["Campus-Common"][2],
+                "cross_block_conflict": False,
+                "can_override_to_allowed_block": False,
+                "is_emergency": True,
+                "message": f"Safety emergency mentioning {foreign[0]} will escalate immediately to Admin Campus Desk.",
+            }
+        return {
+            "category": cat,
+            "department": dept,
+            "urgency": urg,
+            "user_block": home,
+            "selected_block": sel_norm,
+            "allowed_blocks": allowed_blocks,
+            "detected_text_block": foreign[0],
+            "predicted_scope": sel_norm,
+            "assigned_handler": SCOPE_HANDLER_MAP[sel_norm][2],
+            "cross_block_conflict": True,
+            "can_override_to_allowed_block": True,
+            "is_emergency": False,
+            "message": (
+                f"Detected {foreign[0]} in your text, which differs from your registered block ({home}). "
+                f"Edit the text or confirm override to route strictly to {sel_norm}."
+            ),
+        }
+
+    if cat == "mess_food" or sel_norm == "Central-Mess":
+        pred = "Central-Mess"
+    elif sel_norm == "Campus-Common" or (
+        _mentions_shared_common_area(sanitized) and home not in mentioned and "biometric" not in sanitized.lower()
+    ):
+        pred = "Campus-Common"
+    else:
+        pred = home
+
+    return {
+        "category": cat,
+        "department": dept,
+        "urgency": urg,
+        "user_block": home,
+        "selected_block": sel_norm,
+        "allowed_blocks": allowed_blocks,
+        "detected_text_block": None,
+        "predicted_scope": pred,
+        "assigned_handler": SCOPE_HANDLER_MAP[pred][2],
+        "cross_block_conflict": False,
+        "can_override_to_allowed_block": False,
+        "is_emergency": emergency,
+        "message": f"Will route to {pred} ({SCOPE_HANDLER_MAP[pred][2]}).",
+    }

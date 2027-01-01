@@ -77,6 +77,29 @@ class TextComplaintRequest(StrictModel):
     )
     hostel_block: str | None = Field(default=None, max_length=64)
     room_number: str | None = Field(default=None, max_length=32)
+    allow_location_override: bool = False
+    override_reason: str | None = Field(default=None, max_length=120)
+
+
+class PreviewRouteRequest(StrictModel):
+    text: str = Field(default="", max_length=2000)
+    selected_block: str | None = Field(default=None, max_length=64)
+
+
+class PreviewRouteResponse(BaseModel):
+    category: str
+    department: str
+    urgency: SeverityLevel
+    user_block: str
+    selected_block: str
+    allowed_blocks: list[str]
+    detected_text_block: str | None = None
+    predicted_scope: str
+    assigned_handler: str
+    cross_block_conflict: bool
+    can_override_to_allowed_block: bool
+    is_emergency: bool
+    message: str
 
 
 class TicketRecord(BaseModel):
@@ -93,6 +116,9 @@ class TicketRecord(BaseModel):
     assigned_scope: str = "Hostel-B"
     location_detail: str | None = None
     location_override_reason: str | None = None
+    location_override_used: bool = False
+    detected_text_block: str | None = None
+    final_routed_block: str | None = None
     assigned_warden: str | None = None
     assigned_handler: str | None = None
     assigned_technician: str | None = None

@@ -365,13 +365,24 @@ def register_json_error_handlers(app: FastAPI) -> None:
             422: "UNPROCESSABLE_ENTITY",
         }
         if isinstance(exc.detail, dict) and "code" in exc.detail and "message" in exc.detail:
+            extra = {
+                k: v
+                for k, v in exc.detail.items()
+                if k not in ("code", "message", "details")
+            }
+            merged_details = exc.detail.get("details")
+            if extra:
+                if isinstance(merged_details, dict):
+                    merged_details = {**extra, **merged_details}
+                elif merged_details is None:
+                    merged_details = extra
             return JSONResponse(
                 status_code=exc.status_code,
                 content=_error_body(
                     str(exc.detail["code"]),
                     str(exc.detail["message"]),
                     exc.status_code,
-                    exc.detail.get("details"),
+                    merged_details,
                 ),
                 headers=exc.headers,
             )

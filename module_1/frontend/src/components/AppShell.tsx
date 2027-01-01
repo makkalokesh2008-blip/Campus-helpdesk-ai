@@ -18,6 +18,8 @@ export interface NavItem {
   id: string
   label: string
   icon: React.ComponentType<{ className?: string }>
+  badge?: string
+  badgeColor?: 'cobalt' | 'emerald' | 'amber'
 }
 
 interface AppShellProps {
@@ -115,6 +117,16 @@ export function AppShell({
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = activeNav === item.id
+            const badgeClass =
+              item.badgeColor === 'emerald'
+                ? isActive
+                  ? 'bg-emerald-400/25 text-emerald-100 border-emerald-300/40'
+                  : 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                : item.badgeColor === 'amber'
+                  ? 'bg-amber-400/20 text-amber-100 border-amber-300/35'
+                  : isActive
+                    ? 'bg-sky-400/25 text-sky-100 border-sky-300/40'
+                    : 'bg-sky-500/20 text-sky-200 border-sky-400/30'
             return (
               <button
                 key={item.id}
@@ -123,14 +135,23 @@ export function AppShell({
                   onSelectNav(item.id)
                   setMobileOpen(false)
                 }}
-                className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[13px] font-medium transition cursor-pointer ${
                   isActive
                     ? 'bg-[#2563EB] text-white shadow-sm'
                     : 'text-blue-100/85 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="flex items-center gap-3 min-w-0">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.badge && (
+                  <span
+                    className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${badgeClass}`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </button>
             )
           })}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Home,
   MessageCircleQuestion,
+  Bot,
   Camera,
   Ticket,
   BookOpen,
@@ -18,6 +19,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  AlertTriangle,
   Clock,
   MapPin,
   FileText,
@@ -30,16 +32,18 @@ import type {
   CircularItem,
   DashboardSummary,
   M3QueryResponse,
+  PreviewRouteResponse,
   StaffDirectoryEntry,
   TicketRecord,
   VideoRulesResponse,
 } from '../types/api'
 import { AppShell, type NavItem } from './AppShell'
 import { KLCampusBackdrop } from './KLUniversityHero'
+import { OfflineAIAssistant } from './OfflineAIAssistant'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
-type StudentPage = 'overview' | 'ask' | 'report' | 'tickets' | 'rules' | 'support'
+type StudentPage = 'overview' | 'ask' | 'offline' | 'report' | 'tickets' | 'rules' | 'support'
 type ReportMode = 'text' | 'voice' | 'photo' | 'video'
 
 function getGreeting(): string {
@@ -98,6 +102,15 @@ export function StudentPortal() {
   const [submitBusy, setSubmitBusy] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [createdTicket, setCreatedTicket] = useState<TicketRecord | null>(null)
+  const [routePreview, setRoutePreview] = useState<PreviewRouteResponse | null>(null)
+  const [allowLocationOverride, setAllowLocationOverride] = useState(false)
+  const [overrideReason, setOverrideReason] = useState('stt_misheard_or_background_noise')
+  const [crossBlockConflict, setCrossBlockConflict] = useState<{
+    detected_block: string
+    allowed_block: string
+    message: string
+  } | null>(null)
+  const noteInputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null)
 
   // Ticket Filters
   const [statusFilter, setStatusFilter] = useState('all')
@@ -182,7 +195,8 @@ export function StudentPortal() {
 
   const navItems: NavItem[] = [
     { id: 'overview', label: 'Overview', icon: Home },
-    { id: 'ask', label: 'Ask a Question', icon: MessageCircleQuestion },
+    { id: 'ask', label: 'Ask a Question', icon: MessageCircleQuestion, badge: 'M3 · RAG', badgeColor: 'cobalt' },
+    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
     { id: 'report', label: 'Report a Problem', icon: Camera },
     { id: 'tickets', label: 'My Tickets', icon: Ticket },
     { id: 'rules', label: 'Campus Rules', icon: BookOpen },
@@ -309,11 +323,15 @@ export function StudentPortal() {
     setSubmitBusy(true)
 
     try {
+      const ovrFlag = allowLocationOverride
+      const ovrReason = ovrFlag ? overrideReason : undefined
       if (reportMode === 'text') {
         const env = await module1Api.createTextTicket({
           complaint_text: textComplaint.trim(),
           hostel_block: locationScope,
           room_number: roomNumber.trim() || undefined,
+          allow_location_override: ovrFlag,
+          override_reason: ovrReason,
         })
         setCreatedTicket(env.data)
         setTextComplaint('')
@@ -327,6 +345,8 @@ export function StudentPortal() {
           voiceFile,
           locationScope,
           voiceHint.trim() || undefined,
+          ovrFlag,
+          ovrReason,
         )
         const fullEnv = await module1Api.getTicket(env.data.ticket.ticket_id)
         setCreatedTicket(fullEnv.data)
@@ -342,6 +362,8 @@ export function StudentPortal() {
           photoFile,
           locationScope,
           photoNote.trim() || undefined,
+          ovrFlag,
+          ovrReason,
         )
         setCreatedTicket(env.data)
         setPhotoFile(null)
@@ -356,14 +378,33 @@ export function StudentPortal() {
           videoFile,
           locationScope,
           videoNote.trim() || undefined,
+          ovrFlag,
+          ovrReason,
         )
         setCreatedTicket(env.data)
         setVideoFile(null)
         setVideoNote('')
       }
+      setCrossBlockConflict(null)
+      setAllowLocationOverride(false)
       await refreshData()
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : 'Unable to submit complaint.')
+      if (err instanceof ApiError) {
+        const det = err.details as Record<string, unknown> | undefined
+        if (err.code === 'cross_block_detected' && det?.can_override_to_allowed_block) {
+          setCrossBlockConflict({
+            detected_block: String(det.detected_block || 'another block'),
+            allowed_block: String(det.allowed_block || locationScope),
+            message: err.message,
+          })
+          setAllowLocationOverride(false)
+          setSubmitError(null)
+        } else {
+          setSubmitError(err.message)
+        }
+      } else {
+        setSubmitError('Unable to submit complaint.')
+      }
     } finally {
       setSubmitBusy(false)
     }
@@ -390,7 +431,38 @@ export function StudentPortal() {
         : reportMode === 'photo'
           ? photoNote
           : videoNote
-  const detectedScopeHint = detectLocalScopePreview(activeSignalText)
+  const detectedScopeHint = routePreview
+    ? `${routePreview.predicted_scope} (${routePreview.assigned_handler})`
+    : detectLocalScopePreview(activeSignalText)
+
+  // Live debounced backend preview-route check
+  useEffect(() => {
+    const t = activeSignalText.trim()
+    if (page !== 'report' || t.length < 6) {
+      setRoutePreview(null)
+      setCrossBlockConflict(null)
+      return
+    }
+    const id = window.setTimeout(() => {
+      module1Api
+        .previewRoute(t, locationScope)
+        .then((env) => {
+          setRoutePreview(env.data)
+          if (env.data.cross_block_conflict && env.data.can_override_to_allowed_block) {
+            setCrossBlockConflict({
+              detected_block: env.data.detected_text_block || 'another block',
+              allowed_block: env.data.selected_block,
+              message: env.data.message,
+            })
+          } else {
+            setCrossBlockConflict(null)
+            setAllowLocationOverride(false)
+          }
+        })
+        .catch(() => {})
+    }, 380)
+    return () => window.clearTimeout(id)
+  }, [page, activeSignalText, locationScope])
 
   const kpis = summary?.kpis
 
@@ -716,14 +788,26 @@ export function StudentPortal() {
       {page === 'ask' && (
         <div className="max-w-4xl mx-auto space-y-5">
           <div className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-6 space-y-4">
-            <div>
-              <h1 className="font-display text-2xl font-bold text-[#0F2B5B]">
-                Ask Campus Rules &amp; Policies
-              </h1>
-              <p className="mt-1 text-xs text-slate-600">
-                Get instant, circular-cited answers on hostel curfews, mess timings, maintenance
-                SLAs, library hours, and transport schedules.
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-800 mb-2">
+                  M3 · ChromaDB Policy RAG
+                </div>
+                <h1 className="font-display text-2xl font-bold text-[#0F2B5B]">
+                  Ask Campus Rules &amp; Policies
+                </h1>
+                <p className="mt-1 text-xs text-slate-600">
+                  Document-grounded answers with top-5 retrieved chunks and official circular
+                  citations (curfews, mess timings, SLAs, library hours, transport).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPage('offline')}
+                className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+              >
+                Want offline coaching? → M4 Local Bot
+              </button>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -773,9 +857,16 @@ export function StudentPortal() {
           {askRes && (
             <div className="rounded-2xl bg-white border border-[#E5ECF6] card-shadow p-6 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  {askRes.abstained ? 'Outside Official Policy Scope' : 'Official Policy Answer'}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
+                    {askRes.abstained ? 'Outside Official Policy Scope' : 'Official Policy Answer'}
+                  </span>
+                  <span className="rounded-full bg-sky-50 border border-sky-200 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                    {String(askRes.provider_used || askRes.provider || '').toLowerCase().includes('ollama')
+                      ? 'RAG · Ollama Fallback'
+                      : 'RAG · Gemini'}
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-1.5">
                   {askRes.citations.map((c) => (
                     <span
@@ -791,13 +882,22 @@ export function StudentPortal() {
               <p className="text-sm leading-relaxed text-slate-800">{askRes.answer}</p>
 
               {askRes.abstained && (
-                <button
-                  type="button"
-                  onClick={() => setPage('report')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F05A3A] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-                >
-                  Need to report an issue instead? → Report a problem
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPage('report')}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#F05A3A] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Need to report an issue instead? → Report a problem
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPage('offline')}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    Chat Offline (M4 Local Ollama)
+                  </button>
+                </div>
               )}
 
               {askRes.chunks.length > 0 && (
@@ -825,6 +925,28 @@ export function StudentPortal() {
             </div>
           )}
         </div>
+      )}
+
+      {/* ----------------------------------------------------------------- */}
+      {/* PAGE 2B: OFFLINE AI BOT (M4 — 100% Local Ollama qwen2.5:1.5b)     */}
+      {/* ----------------------------------------------------------------- */}
+      {page === 'offline' && (
+        <OfflineAIAssistant
+          onOpenAskRag={() => setPage('ask')}
+          onUseInReport={({ text, blockHint }) => {
+            setPage('report')
+            setReportMode('text')
+            setTextComplaint(text)
+            if (
+              blockHint &&
+              (blockHint === 'Central-Mess' ||
+                blockHint === 'Campus-Common' ||
+                blockHint === session?.user.hostel_block)
+            ) {
+              setLocationScope(blockHint)
+            }
+          }}
+        />
       )}
 
       {/* ----------------------------------------------------------------- */}
@@ -883,21 +1005,21 @@ export function StudentPortal() {
                   </label>
                   <select
                     value={locationScope}
-                    onChange={(e) => setLocationScope(e.target.value)}
-                    className="w-full rounded-xl border border-[#DCE4F0] bg-[#FAFBFD] px-3.5 py-2 text-xs font-medium text-slate-900"
+                    onChange={(e) => {
+                      setLocationScope(e.target.value)
+                      setAllowLocationOverride(false)
+                    }}
+                    className="w-full min-h-[42px] rounded-xl border border-[#DCE4F0] bg-[#FAFBFD] px-3.5 py-2 text-xs font-medium text-slate-900"
                   >
                     <option value={session?.user.hostel_block || 'Hostel-A'}>
-                      {session?.user.hostel_block || 'Hostel-A'} (My Registered Hostel)
+                      {session?.user.hostel_block || 'Hostel-A'} (My Block)
                     </option>
-                    <option value="Central-Mess">Central-Mess / Dining Hall (Shared)</option>
-                    <option value="Campus-Common">
-                      Academic / Library / Transport (Campus Common)
-                    </option>
+                    <option value="Central-Mess">Central Mess (Dining / Food)</option>
+                    <option value="Campus-Common">Campus Common (Campus-Wide)</option>
                   </select>
                   <p className="mt-1 text-[11px] text-slate-500">
-                    For security, you may only submit hostel room complaints for your own
-                    registered block ({session?.user.hostel_block || 'Hostel-A'}), shared Central
-                    Mess, or Campus Common.
+                    Academic, Library &amp; Transport go to <strong>Campus Common</strong>. Hostel
+                    room tickets stay locked to <strong>{session?.user.hostel_block || 'Hostel-A'}</strong>.
                   </p>
                 </div>
                 <div>
@@ -950,6 +1072,9 @@ export function StudentPortal() {
                     Describe the issue
                   </label>
                   <textarea
+                    ref={(el) => {
+                      noteInputRef.current = el
+                    }}
                     rows={4}
                     required
                     value={textComplaint}
@@ -1007,6 +1132,9 @@ export function StudentPortal() {
                       Transcript / Spoken Summary (auto-filled when browser speech is active, or edit manually)
                     </label>
                     <input
+                      ref={(el) => {
+                        noteInputRef.current = el
+                      }}
                       type="text"
                       value={voiceHint}
                       onChange={(e) => setVoiceHint(e.target.value)}
@@ -1100,11 +1228,70 @@ export function StudentPortal() {
                 </div>
               )}
 
+              {crossBlockConflict && (
+                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-3 text-xs text-amber-950">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="space-y-1">
+                      <div className="font-bold text-sm">
+                        Possible location mismatch — heard {crossBlockConflict.detected_block}
+                      </div>
+                      <p className="text-amber-900 leading-relaxed">
+                        {crossBlockConflict.message} Your ticket will{' '}
+                        <strong>never</strong> be routed to {crossBlockConflict.detected_block}.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => noteInputRef.current?.focus()}
+                      className="rounded-xl border border-amber-400 bg-white px-3 py-1.5 font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                    >
+                      Edit Transcript &amp; Re-check
+                    </button>
+                  </div>
+                  <label className="flex items-start gap-2.5 rounded-xl bg-white/80 border border-amber-200 px-3 py-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={allowLocationOverride}
+                      onChange={(e) => setAllowLocationOverride(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 accent-amber-600 shrink-0"
+                    />
+                    <span className="leading-snug">
+                      Allow this time — mic/AI misheard background noise. Submit strictly to{' '}
+                      <strong>{crossBlockConflict.allowed_block}</strong> (logged for Warden audit).
+                    </span>
+                  </label>
+                  {allowLocationOverride && (
+                    <select
+                      value={overrideReason}
+                      onChange={(e) => setOverrideReason(e.target.value)}
+                      className="w-full sm:w-auto rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-[11px]"
+                    >
+                      <option value="stt_misheard_or_background_noise">
+                        Reason: Mic / STT misheard background noise
+                      </option>
+                      <option value="typing_typo_in_block_name">
+                        Reason: Typo while describing my block
+                      </option>
+                      <option value="photo_note_misdetected">
+                        Reason: Photo description false-matched
+                      </option>
+                    </select>
+                  )}
+                </div>
+              )}
+
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  disabled={submitBusy || recording}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F05A3A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#DC4829] disabled:opacity-50 cursor-pointer"
+                  disabled={
+                    submitBusy ||
+                    recording ||
+                    (Boolean(crossBlockConflict) && !allowLocationOverride)
+                  }
+                  className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#F05A3A] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#DC4829] disabled:opacity-50 cursor-pointer"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {submitBusy ? 'Routing Ticket...' : 'Submit Routed Ticket'}

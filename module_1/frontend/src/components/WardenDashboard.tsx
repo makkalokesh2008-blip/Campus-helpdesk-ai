@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Building2,
   BookOpen,
+  Bot,
   Settings,
   AlertCircle,
   Clock,
@@ -19,10 +20,11 @@ import { ApiError, authApi, module1Api, module3Api } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import type { CircularItem, DashboardSummary, M3QueryResponse, TicketRecord } from '../types/api'
 import { AppShell, type NavItem } from './AppShell'
+import { OfflineAIAssistant } from './OfflineAIAssistant'
 import { SeverityBadge, TicketStatusBadge } from './StatusPill'
 import { TicketDrawer } from './TicketDrawer'
 
-type WardenPage = 'dashboard' | 'complaints' | 'management' | 'policy' | 'settings'
+type WardenPage = 'dashboard' | 'complaints' | 'management' | 'policy' | 'offline' | 'settings'
 
 export function WardenDashboard() {
   const { session } = useAuth()
@@ -90,7 +92,8 @@ export function WardenDashboard() {
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'complaints', label: isMess ? 'Mess Complaints' : 'My Complaints', icon: ClipboardList },
     { id: 'management', label: isMess ? 'Mess Management' : 'Hostel Management', icon: Building2 },
-    { id: 'policy', label: 'Policy Assistant', icon: BookOpen },
+    { id: 'policy', label: 'Policy Assistant', icon: BookOpen, badge: 'M3 · RAG', badgeColor: 'cobalt' },
+    { id: 'offline', label: 'Offline AI Bot', icon: Bot, badge: 'M4 · Local', badgeColor: 'emerald' },
     { id: 'settings', label: 'Settings', icon: Settings },
   ]
 
@@ -287,8 +290,13 @@ export function WardenDashboard() {
                         <td className="px-4 py-3 font-mono font-bold text-[#0F2B5B]">
                           #{t.ticket_id}
                         </td>
-                        <td className="px-4 py-3 font-medium text-slate-900 max-w-[200px] truncate">
-                          {t.title}
+                        <td className="px-4 py-3 font-medium text-slate-900 max-w-[240px]">
+                          <div className="truncate">{t.title}</div>
+                          {t.location_override_used && (
+                            <span className="mt-0.5 inline-flex items-center rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5 text-[9px] font-semibold text-amber-900">
+                              Override: misheard {t.detected_text_block || 'other block'}
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-slate-600">
                           {t.location_detail || t.assigned_scope}
@@ -704,6 +712,10 @@ export function WardenDashboard() {
             </button>
           </form>
         </div>
+      )}
+
+      {page === 'offline' && (
+        <OfflineAIAssistant onOpenAskRag={() => setPage('policy')} />
       )}
 
       <TicketDrawer

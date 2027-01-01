@@ -94,6 +94,9 @@ export interface TicketRecord {
   assigned_scope: string
   location_detail?: string | null
   location_override_reason?: string | null
+  location_override_used?: boolean
+  detected_text_block?: string | null
+  final_routed_block?: string | null
   assigned_warden: string | null
   assigned_handler: string | null
   assigned_technician?: string | null
@@ -260,6 +263,99 @@ export interface M4RouteResponse {
   model_used?: string
   model_id: string
   rationale: string
+}
+
+export interface PreviewRouteResponse {
+  category: string
+  department: string
+  urgency: SeverityLevel
+  user_block: string
+  selected_block: string
+  allowed_blocks: string[]
+  detected_text_block: string | null
+  predicted_scope: string
+  assigned_handler: string
+  cross_block_conflict: boolean
+  can_override_to_allowed_block: boolean
+  is_emergency: boolean
+  message: string
+}
+
+export interface M4StatusResponse {
+  ok: boolean
+  service: string
+  ollama_reachable: boolean
+  active_model: string
+  available_models: string[]
+  cloud_calls_allowed: false
+  mode: 'offline_local_only'
+  latency_ms: number | null
+  adaptation_method: string
+  adaptation_note: string
+  storage_backend: string
+  held_out_count: number
+  accuracy_gain: number | null
+  benchmark_ready: boolean
+}
+
+export type M4ChatMode = 'chat' | 'rule_feedback' | 'complaint_check' | 'reply_coach'
+
+export interface M4ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+  mode?: M4ChatMode
+  timestamp?: string
+  latency_ms?: number | null
+  suggested_category?: string | null
+  suggested_block_hint?: string | null
+  needs_citation_warning?: boolean
+}
+
+export interface M4ChatResponse {
+  session_id: string
+  reply: string
+  mode: M4ChatMode
+  model: string
+  provider: 'ollama_local_only'
+  cloud_calls_allowed: false
+  offline_verified: true
+  latency_ms: number
+  suggested_category: string | null
+  suggested_block_hint: string | null
+  grounding_note: string
+  needs_citation_warning: boolean
+}
+
+export interface M4SessionSummary {
+  session_id: string
+  title: string
+  mode: M4ChatMode
+  message_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface M4SessionDetail extends M4SessionSummary {
+  messages: M4ChatMessage[]
+}
+
+export interface M4CompareItem {
+  id: string
+  input: string
+  expected_category: string
+  base_category: string
+  base_correct: boolean
+  finetuned_category: string
+  finetuned_urgency?: string
+  finetuned_correct: boolean
+}
+
+export interface M4ModelCardResponse {
+  model: string
+  adaptation_method: string
+  cloud_calls_allowed: boolean
+  markdown: string
+  content?: string
 }
 
 export interface M4EvalReport {
